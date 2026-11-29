@@ -177,8 +177,9 @@ export default function ChinaManufacturerTipsContent() {
       <P>
         <strong className="text-white/80">How long should I budget from first sample to delivered bulk order?</strong>
         <br />
-        Plan for roughly 3–5 weeks total: 7–12 days for sampling and revisions, then bulk production
-        depending on the product category — get that number in writing — plus shipping time.
+        Budget 6–10 weeks from first sample to goods delivered: 7–12 days for sampling and revisions,
+        21–30 days for bulk production, then freight on top. Get each of those three numbers in
+        writing rather than accepting one combined estimate.
       </P>
       <P>
         <strong className="text-white/80">Is it normal for a factory to ask for a deposit before sampling?</strong>
