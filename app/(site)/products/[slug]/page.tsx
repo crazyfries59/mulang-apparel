@@ -7,6 +7,17 @@ import { capCopyFor } from "@/lib/content/cap-copy";
 import { SITE_URL } from "@/lib/site";
 import { buildProductDescription, buildProductSpecLine, buildProductTitle } from "@/lib/seo/product-copy";
 
+/* The markets the factory actually ships to. Search Console asked for
+   shippingDetails and hasMerchantReturnPolicy on every offer; both need ISO
+   country codes, so they are declared once here instead of per product. */
+const SHIP_TO = ["US", "CA", "GB", "DE", "FR", "NL", "ES", "IT", "AU"];
+
+/* Bulk production runs 21-30 days after sample approval - the same figure the
+   home page FAQ quotes. Air freight adds 7-12 days door to door and sea freight
+   25-40, so one transit window covers both shipping methods we offer. */
+const BULK_HANDLING = { minValue: 21, maxValue: 30, unitCode: "DAY" };
+const BULK_TRANSIT = { minValue: 7, maxValue: 40, unitCode: "DAY" };
+
 /* Prerendered on demand and cached for 10 minutes. 241 product pages therefore
    stop paying a database round-trip per crawler hit. */
 export const revalidate = 600;
@@ -69,6 +80,33 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             price: numericPrice.toFixed(2),
             priceCurrency: "USD",
             availability: "https://schema.org/InStock",
+            /* The listed figure is an FOB Guangzhou unit price, and the factory
+               bills no freight: a shippingRate of 0 means "not charged by us",
+               not "delivered free". The qualifier lives in the description so
+               the offer cannot be read as a landed price. */
+            description:
+              "FOB Guangzhou unit price for bulk orders. Freight, duties and import taxes are quoted separately per destination.",
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "USD" },
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: SHIP_TO },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                handlingTime: { "@type": "QuantitativeValue", ...BULK_HANDLING },
+                transitTime: { "@type": "QuantitativeValue", ...BULK_TRANSIT },
+              },
+            },
+            /* Bulk runs are cut to the approved sample and cannot be resold, so
+               returns are not permitted. Defective or wrongly shipped pieces are
+               replaced or refunded - said in the description because schema.org
+               has no "exchange only" category. */
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: SHIP_TO,
+              returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+              description:
+                "Custom bulk orders are produced to the approved sample and cannot be returned. Defective or wrongly shipped items are replaced or refunded.",
+            },
           },
         }
       : {}),
