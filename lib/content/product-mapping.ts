@@ -2,6 +2,23 @@ import type { Attributes, Intro, Product } from "@/app/(site)/products/data";
 
 const ATTR_KEYS: (keyof Attributes)[] = ["fit", "composition", "fabric", "weight", "look", "for", "occasion"];
 
+/* Bulk production runs 21-30 days after sample approval for the whole
+   catalogue. The 241 imported records still carry the old 14-day value, and a
+   product page promising 14 days while the home page FAQ promises 21-30 is the
+   kind of contradiction a buyer plans a launch around.
+
+   Only the stale values are rewritten rather than the whole field being
+   overridden: a lead time entered against a single style later still has to
+   render, otherwise editing the CMS would silently do nothing. */
+const BULK_LEAD_TIME = "21-30 days";
+const STALE_LEAD_TIMES = new Set(["14 days", "21 days", "14-21 days", "14–21 days", "7-14 days", "7–14 days"]);
+
+const leadTimeFor = (value?: string | null) => {
+  const trimmed = value?.trim();
+  if (!trimmed || STALE_LEAD_TIMES.has(trimmed)) return BULK_LEAD_TIME;
+  return trimmed;
+};
+
 export type CmsProductDocument = {
   productCode?: string | null;
   name: string;
@@ -65,7 +82,7 @@ export function mapCmsProduct(document: CmsProductDocument): Product {
     gsm: document.gsm?.trim() || "—",
     price: document.price?.trim() || "—",
     moq: document.moq?.trim() || "—",
-    lead: document.leadTime?.trim() || "—",
+    lead: leadTimeFor(document.leadTime),
     fabric: document.fabric?.trim() || "—",
     badge: document.badge?.trim() || "",
     img: coverImage,
