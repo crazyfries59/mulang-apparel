@@ -163,6 +163,32 @@ const config: LandingConfig = {
       { src: "/images/caps/cap-detail-washed-embroidery.webp", alt: "Washed, distressed cap with multi-colour embroidery", caption: "Washed finish with embroidery" },
     ],
   },
+  /* Beanie cuff treatments — the knit line is decorated after the cuff is
+     finished, so the method is a construction choice, not just artwork. */
+  craftStrip: {
+    title: "Beanie Decoration — Patch, Embroidery and Rhinestone",
+    note: "Beanies are decorated once the cuff is knitted and folded, so the treatment has to work with the rib rather than across it. Three cuff treatments from the line, on the same rib-knit block in different colourways.",
+    items: [
+      {
+        src: "/images/caps/beanie-applique-patch-cuff.webp",
+        alt: "Five rib-knit beanies with chain-stitched appliqué letters on the crown and round woven patches on the cuff",
+        label: "Appliqué patches",
+        body: "Chain-stitched twill letters on the crown with a round woven patch on the cuff. The heaviest of the three treatments, and the one that covers the most stitch area on a knit.",
+      },
+      {
+        src: "/images/caps/beanie-flat-embroidery-cuff.webp",
+        alt: "Four rib-knit beanies with single-colour flat embroidery on the cuff: a letter, a star, a smiley and a mountain line",
+        label: "Flat embroidery",
+        body: "Single-colour marks stitched straight onto the cuff fold — a letter, a star, a smiley or a mountain line. A low stitch count keeps the rib from pulling in after washing.",
+      },
+      {
+        src: "/images/caps/beanie-rhinestone-cuff.webp",
+        alt: "Four rib-knit beanies with rhinestone and hot-fix crystal decoration on the cuff in floral, constellation and paisley motifs",
+        label: "Rhinestone & crystal",
+        body: "Hot-fix crystals set on the cuff in floral, constellation or paisley motifs. Metallic under light, so it holds up best on black, navy and deep green grounds.",
+      },
+    ],
+  },
   faqHeading: "Custom Cap Manufacturing FAQ",
   faqs: [
     {
