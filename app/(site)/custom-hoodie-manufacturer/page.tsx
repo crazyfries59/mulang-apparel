@@ -32,7 +32,7 @@ const config: LandingConfig = {
     { label: "Styles in line", value: "43" },
     { label: "Fleece weight", value: "300–500 gsm" },
     { label: "Minimum order", value: "50 pcs" },
-    { label: "Bulk lead time", value: "21 days" },
+    { label: "Bulk lead time", value: "21–30 days" },
   ],
   intro: {
     title: "What a Custom Hoodie Manufacturer Should Do For You",
@@ -116,7 +116,7 @@ const config: LandingConfig = {
     { label: "Minimum order", value: "50 pieces per style and colour, mixed sizes inside the 50." },
     { label: "Size range", value: "XS to 2XL on most styles, up to 4XL on request." },
     { label: "Sampling", value: "Sample from your tech pack or from a stock style, approved in writing before bulk starts." },
-    { label: "Bulk lead time", value: "21 days for hoodies after sample approval. Wash and dye add time on top, and we confirm the schedule before you commit." },
+    { label: "Bulk lead time", value: "21–30 days for hoodies after sample approval. Wash and dye add time on top, and we confirm the schedule before you commit." },
     {
       label: "Trims",
       value: "Drawcords, eyelets, zips, woven labels and hang tags handled in-house.",
@@ -155,7 +155,7 @@ const config: LandingConfig = {
     },
     {
       q: "How long does hoodie production take?",
-      a: "21 days after sample approval. Wash and dye add time on top of that, and we confirm the schedule before you commit.",
+      a: "21–30 days after sample approval. Wash and dye add time on top of that, and we confirm the schedule before you commit.",
     },
     {
       q: "Can you match a colour from a photo?",

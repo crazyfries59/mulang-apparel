@@ -156,8 +156,11 @@ const cleanIntro = (intro: Intro): Intro => {
 };
 
 const moqFor = (top: string) => (top === "accessories" ? "100 pcs" : "50 pcs");
-const leadFor = (top: string) =>
-  ["hoodies", "denim", "outdoor-clothing", "dresses"].includes(top) ? "21 days" : "14 days";
+/* Bulk production runs 21-30 days after sample approval for every category.
+   The previous 14/21-day split contradicted the home page FAQ (which already
+   said 21-30) and every category landing page, so buyers were reading two
+   different schedules on the same site. */
+const leadFor = (_top: string) => "21-30 days";
 
 export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
   const imgs = (p.imgs.length ? p.imgs : []).map((_, i) => localImg(p.top, p.slug, "img", i));

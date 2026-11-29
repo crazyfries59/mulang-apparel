@@ -31,7 +31,7 @@ const HUB = { href: "/custom-caps-manufacturer", label: "All custom cap manufact
 const COMMON_TAIL: CapSpec[] = [
   { label: "Minimum order", value: "50 pcs per style and colour" },
   { label: "Size range", value: "Adult and kids, graded on the same block" },
-  { label: "Bulk lead time", value: "14–21 days after sample approval" },
+  { label: "Bulk lead time", value: "21–30 days after sample approval" },
 ];
 
 export const CAP_COPY: Record<string, CapCopy> = {

@@ -32,7 +32,7 @@ const config: LandingConfig = {
     { label: "Styles in line", value: "106" },
     { label: "Cotton weight", value: "145–425 gsm" },
     { label: "Minimum order", value: "50 pcs" },
-    { label: "Bulk lead time", value: "14 days" },
+    { label: "Bulk lead time", value: "21–30 days" },
   ],
   intro: {
     title: "What a T-Shirt Manufacturer Should Do For You",
@@ -117,7 +117,7 @@ const config: LandingConfig = {
     { label: "Minimum order", value: "50 pieces per style and colour. Mixed sizes within a style are fine." },
     { label: "Size range", value: "S to 4XL depending on the style. Grading is included, not charged per size." },
     { label: "Sampling", value: "We build a sample from your tech pack or from a stock style, and bulk does not start until you approve it in writing." },
-    { label: "Bulk lead time", value: "14 days for t-shirts after sample approval. Fabric that has to be specially knitted or dyed adds time." },
+    { label: "Bulk lead time", value: "21–30 days for t-shirts after sample approval. Fabric that has to be specially knitted or dyed adds time." },
     {
       label: "Labels & packing",
       value: "Woven labels, printed neck labels, hang tags, care labels and polybags, all handled in-house.",
@@ -152,7 +152,7 @@ const config: LandingConfig = {
     },
     {
       q: "How long does bulk production take?",
-      a: "14 days for t-shirts after you approve the sample. That excludes fabric that has to be specially knitted or dyed.",
+      a: "21–30 days for t-shirts after you approve the sample. That excludes fabric that has to be specially knitted or dyed.",
     },
     {
       q: "Can you match a Pantone colour?",

@@ -29,7 +29,7 @@ const config: LandingConfig = {
   specs: [
     { label: "Headwear blocks", value: "4" },
     { label: "Minimum order", value: "50 pcs" },
-    { label: "Bulk lead time", value: "14–21 days" },
+    { label: "Bulk lead time", value: "21–30 days" },
     { label: "Main decoration", value: "3D puff embroidery" },
   ],
   intro: {
@@ -122,7 +122,7 @@ const config: LandingConfig = {
     },
     {
       label: "Bulk lead time",
-      value: "14–21 days after sample approval, depending on embroidery coverage and how many trims are custom-made.",
+      value: "21–30 days after sample approval, depending on embroidery coverage and how many trims are custom-made.",
     },
     {
       label: "Fabric & colour",
@@ -162,7 +162,7 @@ const config: LandingConfig = {
     },
     {
       q: "How long does a cap order take?",
-      a: "14–21 days after sample approval for most embroidered orders. Custom metal trims, dyed-to-match fabric and high stitch counts add process days, and those are quoted per style rather than assumed.",
+      a: "21–30 days after sample approval for most embroidered orders. Custom metal trims, dyed-to-match fabric and high stitch counts add process days, and those are quoted per style rather than assumed.",
     },
     {
       q: "Do you make caps to match a t-shirt or hoodie order?",

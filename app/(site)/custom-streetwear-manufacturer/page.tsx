@@ -32,7 +32,7 @@ const config: LandingConfig = {
     { label: "Tee & hoodie styles", value: "149" },
     { label: "Cotton weight", value: "240–500 gsm" },
     { label: "Minimum order", value: "50 pcs" },
-    { label: "Bulk lead time", value: "14–21 days" },
+    { label: "Bulk lead time", value: "21–30 days" },
   ],
   intro: {
     title: "What Makes a Streetwear Manufacturer Different",
@@ -117,7 +117,7 @@ const config: LandingConfig = {
     { label: "Minimum order", value: "50 pieces per style and colour for private label and logo work. Full cut and sew starts at 100 pieces per style per colour." },
     { label: "Size range", value: "S to 4XL depending on the style. Grading is included, not charged per size." },
     { label: "Sampling", value: "Fit sample in the target weight, then the same sample after the intended wash, then decoration. Bulk starts only after written approval." },
-    { label: "Bulk lead time", value: "14 days for t-shirts and 21 days for hoodies after sample approval. Garment dye and wash add process days." },
+    { label: "Bulk lead time", value: "21–30 days after sample approval. Garment dye and wash add process days." },
     {
       label: "Labels & packing",
       value: "Woven labels, printed neck labels, hem tags, care labels and polybags, all handled in-house.",
@@ -160,7 +160,7 @@ const config: LandingConfig = {
     },
     {
       q: "How long does a streetwear bulk order take?",
-      a: "14 days for tees and 21 days for hoodies after sample approval. Garment dye, acid wash and distressed finishes add process time, and custom-knitted fabric is quoted per project.",
+      a: "21–30 days after sample approval. Garment dye, acid wash and distressed finishes add process time, and custom-knitted fabric is quoted per project.",
     },
     {
       q: "Do you ship custom streetwear to the US and Europe?",
