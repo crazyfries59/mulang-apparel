@@ -234,7 +234,7 @@ export default function CategoryLanding({
           {config.productsTitle}
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">{config.productsNote}</p>
-        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
+        <div className={`mt-8 grid grid-cols-2 gap-4 ${products.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {products.map((product) => {
             const cover = config.productCovers?.[product.slug] ?? product.img;
             return (
