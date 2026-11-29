@@ -15,6 +15,9 @@ export type LandingProgram = { title: string; body: string; href: string; cta: s
 export type LandingFaq = { q: string; a: string };
 export type LandingSpec = { label: string; value: string };
 
+/** A real factory shot shown in the gallery wall under the product grid. */
+export type LandingShot = { src: string; alt: string; caption?: string };
+
 export type LandingConfig = {
   eyebrow: string;
   h1: string;
@@ -31,6 +34,12 @@ export type LandingConfig = {
   productsTitle: string;
   productsNote: string;
   productsLink: { href: string; label: string };
+  /** Optional: replace a product card's cover image by product slug, without
+   *  touching the CMS record (used where the catalogue photo is weaker than a
+   *  shot we already have on hand). */
+  productCovers?: Record<string, string>;
+  /** Optional gallery wall rendered under the product grid. */
+  gallery?: { title: string; note: string; shots: LandingShot[] };
   faqs: LandingFaq[];
   relatedTitle: string;
   related: { href: string; label: string }[];
@@ -226,16 +235,18 @@ export default function CategoryLanding({
         </h2>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">{config.productsNote}</p>
         <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-3">
-          {products.map((product) => (
+          {products.map((product) => {
+            const cover = config.productCovers?.[product.slug] ?? product.img;
+            return (
             <Link
               key={product.slug}
               href={`/products/${product.slug}`}
               className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111111] transition-colors hover:border-[#8b5cf6]/45"
             >
               <div className="relative aspect-square bg-[#141414]">
-                {product.img ? (
+                {cover ? (
                   <Image
-                    src={product.img}
+                    src={cover}
                     alt={`${product.name} — custom manufacturing by Mulang Apparel`}
                     fill
                     sizes="(max-width: 768px) 50vw, 33vw"
@@ -258,12 +269,45 @@ export default function CategoryLanding({
                 </p>
               </div>
             </Link>
-          ))}
+            );
+          })}
         </div>
         <Link href={config.productsLink.href} className="mt-6 inline-block rounded-full border border-white/15 px-6 py-2.5 text-sm font-semibold text-[#f5f5f5] transition-colors hover:border-white/35">
           {config.productsLink.label} →
         </Link>
       </section>
+
+      {/* Gallery wall — real factory shots, optional per landing page */}
+      {config.gallery && config.gallery.shots.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+          <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
+            {config.gallery.title}
+          </h2>
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">
+            {config.gallery.note}
+          </p>
+          <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {config.gallery.shots.map((shot) => (
+              <figure key={shot.src} className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111111]">
+                <div className="relative aspect-square">
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
+                    className="object-cover"
+                  />
+                </div>
+                {shot.caption ? (
+                  <figcaption className="px-3 py-2.5 text-[0.7rem] leading-snug text-[#a1a1aa]">
+                    {shot.caption}
+                  </figcaption>
+                ) : null}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQ */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">

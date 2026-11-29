@@ -142,6 +142,27 @@ const config: LandingConfig = {
   productsTitle: "Headwear We Already Produce",
   productsNote: "The four blocks currently in production. Each one can change fabric, crown height, brim shape, closure and decoration — they are a starting point, not a fixed menu.",
   productsLink: { href: "/products?cat=accessories", label: "See all headwear styles" },
+  /* Real factory shots replace the catalogue covers on three of the four blocks
+     (the beanie keeps its catalogue photo — no new knit sample on hand). */
+  productCovers: {
+    "custom-baseball-cap-manufacturer": "/images/caps/cap-baseball-palm-house-front.webp",
+    "custom-snapback-manufacturer": "/images/caps/cap-snapback-flat-brim-front.webp",
+    "custom-bucket-hat-manufacturer": "/images/caps/cap-bucket-hat-front.webp",
+  },
+  gallery: {
+    title: "Cap Construction & Decoration, Up Close",
+    note: "Shots from the line: crown and panel construction, the interior sweatband and label, snap and strapback closures, and the embroidery and patch work we run on front panels and side panels. The decoration method follows the panel, not the artwork.",
+    shots: [
+      { src: "/images/caps/cap-detail-3d-embroidery-front.webp", alt: "3D puff embroidery on the front panel of a black six-panel cap", caption: "3D puff embroidery on a front panel" },
+      { src: "/images/caps/cap-detail-side-panel.webp", alt: "Perforated side panel on a custom cap, made for ventilation", caption: "Perforated side panel" },
+      { src: "/images/caps/cap-detail-snap-closure-back.webp", alt: "Plastic snapback closure on the back of a custom cap", caption: "Snapback closure" },
+      { src: "/images/caps/cap-detail-inside-sweatband.webp", alt: "Interior sweatband and taping of a custom cap", caption: "Sweatband and interior taping" },
+      { src: "/images/caps/cap-detail-interior-label.webp", alt: "Woven interior label and size tag inside a custom cap", caption: "Woven label and size tag" },
+      { src: "/images/caps/cap-detail-trucker-leather-patch.webp", alt: "Trucker cap with a woven leather-look patch and mesh back", caption: "Trucker mesh and patch" },
+      { src: "/images/caps/cap-detail-rhinestone-embroidery.webp", alt: "Rhinestone and flat embroidery decoration on a black cap", caption: "Rhinestone and flat embroidery" },
+      { src: "/images/caps/cap-detail-washed-embroidery.webp", alt: "Washed, distressed cap with multi-colour embroidery", caption: "Washed finish with embroidery" },
+    ],
+  },
   faqHeading: "Custom Cap Manufacturing FAQ",
   faqs: [
     {
