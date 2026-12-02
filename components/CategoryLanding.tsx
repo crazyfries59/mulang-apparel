@@ -41,10 +41,14 @@ export type LandingConfig = {
   /** Optional gallery wall rendered under the product grid. */
   gallery?: { title: string; note: string; shots: LandingShot[] };
   /** Optional decoration strip: wide shots of one product family, each with its
-   *  own label and one-line explanation (used for the beanie cuff treatments). */
+   *  own label and one-line explanation (used for the beanie cuff treatments).
+   *  `placement` decides whether it sits directly under the product grid (so it
+   *  is seen while the buyer is still looking at the product cards) or after the
+   *  detail gallery. */
   craftStrip?: {
     title: string;
     note: string;
+    placement?: "afterProducts" | "afterGallery";
     items: { src: string; alt: string; label: string; body: string }[];
   };
   faqs: LandingFaq[];
@@ -62,6 +66,42 @@ export default function CategoryLanding({
   config: LandingConfig;
   products: Product[];
 }) {
+  const craftSection =
+    config.craftStrip && config.craftStrip.items.length > 0
+      ? config.craftStrip
+      : undefined;
+  const craft = craftSection ? (
+    <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
+      <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
+        {craftSection.title}
+      </h2>
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">{craftSection.note}</p>
+      <div className="mt-8 grid gap-3 md:grid-cols-3">
+        {craftSection.items.map((item) => (
+          <figure
+            key={item.src}
+            className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111111]"
+          >
+            <div className="relative aspect-[3/2]">
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+            <figcaption className="px-4 py-4">
+              <p className="text-sm font-semibold text-[#f5f5f5]">{item.label}</p>
+              <p className="mt-1.5 text-[0.72rem] leading-relaxed text-[#a1a1aa]">{item.body}</p>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  ) : null;
+  const craftAfterProducts = craftSection?.placement === "afterProducts";
+
   return (
     <main className="bg-[#050505] text-[#f5f5f5]">
       {/* Hero */}
@@ -284,6 +324,9 @@ export default function CategoryLanding({
         </Link>
       </section>
 
+      {/* Decoration strip — placed under the product grid when configured */}
+      {craftAfterProducts && craft}
+
       {/* Gallery wall — real factory shots, optional per landing page */}
       {config.gallery && config.gallery.shots.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
@@ -316,39 +359,8 @@ export default function CategoryLanding({
         </section>
       )}
 
-      {/* Decoration strip — one product family, three treatments */}
-      {config.craftStrip && config.craftStrip.items.length > 0 && (
-        <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
-          <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
-            {config.craftStrip.title}
-          </h2>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#a1a1aa]">
-            {config.craftStrip.note}
-          </p>
-          <div className="mt-8 grid gap-3 md:grid-cols-3">
-            {config.craftStrip.items.map((item) => (
-              <figure
-                key={item.src}
-                className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111111]"
-              >
-                <div className="relative aspect-[3/2]">
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
-                  />
-                </div>
-                <figcaption className="px-4 py-4">
-                  <p className="text-sm font-semibold text-[#f5f5f5]">{item.label}</p>
-                  <p className="mt-1.5 text-[0.72rem] leading-relaxed text-[#a1a1aa]">{item.body}</p>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Decoration strip — after the gallery unless it was moved above */}
+      {!craftAfterProducts && craft}
 
       {/* FAQ */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">

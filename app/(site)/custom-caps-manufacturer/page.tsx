@@ -168,6 +168,9 @@ const config: LandingConfig = {
   craftStrip: {
     title: "Beanie Decoration — Patch, Embroidery and Rhinestone",
     note: "Beanies are decorated once the cuff is knitted and folded, so the treatment has to work with the rib rather than across it. Three cuff treatments from the line, on the same rib-knit block in different colourways.",
+    /* Sits directly under the four headwear blocks: the beanie card is the
+       weakest photo of the four, so the cuff work carries the beanie story. */
+    placement: "afterProducts",
     items: [
       {
         src: "/images/caps/beanie-applique-patch-cuff.webp",

@@ -16,6 +16,10 @@ export type CategoryLanding = {
 export const CATEGORY_LANDINGS: Record<string, CategoryLanding> = {
   "t-shirts": { path: "/t-shirt-manufacturer", keyword: "t-shirt manufacturer", label: "T-Shirts" },
   hoodies: { path: "/custom-hoodie-manufacturer", keyword: "custom hoodie manufacturer", label: "Hoodies" },
+  /* Accessories is the headwear shelf (5 styles: 4 cap blocks + 1 print hat), so
+     the category link goes to the headwear landing page instead of the thin
+     /products?cat=accessories listing. */
+  accessories: { path: "/custom-caps-manufacturer", keyword: "custom cap manufacturer", label: "Caps & Hats" },
 };
 
 export const landingForCategory = (category: string): CategoryLanding | undefined =>

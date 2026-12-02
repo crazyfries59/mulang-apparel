@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import ProductsView from "./ProductsView";
+import CatalogueLinks from "@/components/CatalogueLinks";
 import { getPublicProducts } from "@/lib/content/products";
 
 export const metadata: Metadata = {
@@ -15,8 +16,11 @@ export const revalidate = 600;
 export default async function ProductsPage() {
   const products = await getPublicProducts();
   return (
-    <Suspense fallback={<div className="pt-32 px-6 text-white/30 text-sm">Loading…</div>}>
-      <ProductsView products={products} />
-    </Suspense>
+    <>
+      <Suspense fallback={<div className="pt-32 px-6 text-white/30 text-sm">Loading…</div>}>
+        <ProductsView products={products} />
+      </Suspense>
+      <CatalogueLinks products={products} />
+    </>
   );
 }
