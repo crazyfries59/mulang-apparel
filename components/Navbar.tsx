@@ -172,8 +172,9 @@ export default function Navbar() {
                       <motion.div
                         variants={dropVariant} initial="hidden" animate="visible" exit="exit"
                         onMouseEnter={keepOpen} onMouseLeave={closeDropdown}
-                        className="absolute top-full left-0 mt-2 w-[660px] bg-[#0f0f0f] border border-white/8 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden z-50 flex"
+                        className="absolute top-full left-0 mt-2 w-[660px] bg-[#0f0f0f] border border-white/8 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.6)] overflow-hidden z-50 flex flex-col"
                       >
+                        <div className="flex">
                         {/* left — main categories (synced with /products) */}
                         <div className="w-[212px] flex-shrink-0 py-3 border-r border-white/6 max-h-[440px] overflow-y-auto">
                           <div className="px-5 pb-2 flex items-center justify-between">
@@ -230,6 +231,21 @@ export default function Navbar() {
                             <p className="text-white font-medium text-sm leading-tight">{activeGroup.label}</p>
                             <span className="text-violet-300 text-[0.62rem] flex items-center gap-1 mt-1">Shop now <ArrowRight size={9} /></span>
                           </div>
+                        </Link>
+                        </div>
+
+                        {/* bottom — the headwear manufacturing page, always one click away */}
+                        <Link href="/custom-caps-manufacturer"
+                          className="group/cap flex items-center justify-between gap-3 px-5 py-3 border-t border-white/8 bg-violet-500/[0.07] hover:bg-violet-500/[0.13] transition-colors">
+                          <span className="flex items-center gap-2 min-w-0">
+                            <span className="text-[0.76rem] font-medium text-violet-200 group-hover/cap:text-violet-100 transition-colors whitespace-nowrap">
+                              Cap &amp; Hat Manufacturing
+                            </span>
+                            <span className="text-[0.6rem] text-white/35 whitespace-nowrap">
+                              4 silhouettes · MOQ 50 · 21–30 days
+                            </span>
+                          </span>
+                          <ArrowRight size={12} className="flex-shrink-0 text-violet-300 transition-transform group-hover/cap:translate-x-0.5" />
                         </Link>
                       </motion.div>
                     )}
@@ -409,6 +425,11 @@ export default function Navbar() {
                     </Link>
                   ))}
                 </div>
+                <Link href="/custom-caps-manufacturer" onClick={() => setMobile(false)}
+                  className="mt-2 flex items-center justify-between gap-2 py-2.5 px-3 rounded-xl border border-violet-500/30 bg-violet-500/[0.08] text-xs text-violet-200 hover:bg-violet-500/[0.14] transition-all">
+                  <span>Cap &amp; Hat Manufacturing</span>
+                  <ArrowRight size={11} />
+                </Link>
               </motion.div>
             </nav>
 
