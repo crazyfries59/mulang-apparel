@@ -8,7 +8,7 @@ export const revalidate = 600;
 const PAGE_PATH = "/custom-caps-manufacturer";
 const TITLE = "Custom Caps Manufacturer in China | Hats & Beanies";
 const DESCRIPTION =
-  "Custom caps from 50 pcs: 6-panel baseball caps, snapbacks, bucket hats and beanies. 3D puff embroidery, woven patches and private label. FOB Guangzhou.";
+  "Custom caps from 100 pcs: 6-panel baseball caps, snapbacks, bucket hats and beanies. 3D puff embroidery, woven patches and private label. FOB Guangzhou.";
 
 /** The four headwear blocks we actually run, resolved by slug. */
 const FEATURED = [

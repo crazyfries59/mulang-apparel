@@ -38,7 +38,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
   "custom-baseball-cap-manufacturer": {
     title: "Custom Baseball Cap Manufacturer | Bulk Caps",
     description:
-      "Custom baseball caps from 50 pcs: 6-panel structured or unstructured crowns, curved brims, 3D puff embroidery and private label. FOB Guangzhou.",
+      "Custom baseball caps from 100 pcs: 6-panel structured or unstructured crowns, curved brims, 3D puff embroidery and private label. FOB Guangzhou.",
     lead: "A baseball cap is the one product where a 2 mm error in the crown shows. We cut ours on a 6-panel block in Guangzhou, in structured and unstructured versions, with the crown height and brim curve held to a written spec so the second order matches the first.",
     sections: [
       {
@@ -98,7 +98,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
   "custom-snapback-manufacturer": {
     title: "Custom Snapback Manufacturer | Flat Brim Caps",
     description:
-      "Custom snapback hats from 50 pcs: high crown, flat brim, plastic snap closure, 3D puff and flat embroidery, woven patches. Made in Guangzhou.",
+      "Custom snapback hats from 100 pcs: high crown, flat brim, plastic snap closure, 3D puff and flat embroidery, woven patches. Made in Guangzhou.",
     lead: "A snapback is a shape decision before it is a decoration decision: high crown, flat brim, structured front. Get the crown height wrong and the cap reads like a baseball cap with the brim ironed flat. We build them on a dedicated block, in the widths and heights streetwear buyers actually ask for.",
     sections: [
       {
@@ -159,7 +159,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
   "custom-bucket-hat-manufacturer": {
     title: "Custom Bucket Hat Manufacturer | Bulk Bucket Hats",
     description:
-      "Custom bucket hats from 50 pcs: short or wide downturned brims, cotton, canvas or pigment-dyed fabric, reversible and packable options. FOB Guangzhou.",
+      "Custom bucket hats from 100 pcs: short or wide downturned brims, cotton, canvas or pigment-dyed fabric, reversible and packable options. FOB Guangzhou.",
     lead: "Bucket hats came back because they photograph well and pack flat, and both of those things depend on how the brim is built. We make them in Guangzhou with the interlining specified per side, which is what decides whether the hat holds a shape, folds into a pocket, or can be worn inside out.",
     sections: [
       {
@@ -219,7 +219,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
   "custom-beanie-manufacturer": {
     title: "Custom Beanie Manufacturer | Knit Hats & Cuffs",
     description:
-      "Custom knit beanies from 50 pcs: rib and cable knits, acrylic and wool blends, cuff embroidery, woven labels and leather tabs. Made in Guangzhou.",
+      "Custom knit beanies from 100 pcs: rib and cable knits, acrylic and wool blends, cuff embroidery, woven labels and leather tabs. Made in Guangzhou.",
     lead: "A beanie is the lowest-cost item in a winter drop and the easiest to get wrong, because it is bought by feel and fit rather than by look. We knit ours to a stated gauge and cuff length, in acrylic and wool blends, so the stretch and the recovery after wearing are part of the spec instead of a surprise.",
     sections: [
       {
