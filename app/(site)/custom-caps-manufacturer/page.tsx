@@ -21,14 +21,14 @@ const FEATURED = [
 const config: LandingConfig = {
   eyebrow: "Headwear OEM · Private label · Embroidery",
   h1: "Custom Caps Manufacturer",
-  lead: "A cap is the cheapest item in a drop and the fastest way for a brand to be seen on a street, so buyers judge caps harder than tees. We make headwear in Guangzhou on the same floor as our knitwear: 6-panel baseball caps, flat-brim snapbacks, bucket hats and knit beanies, decorated with 3D puff embroidery, flat embroidery, woven patches or screen print. Private label runs start at 50 pieces per style in mixed sizes, adult and kids, and OEM programmes work from your tech pack or a sample you post us.",
+  lead: "A cap is the cheapest item in a drop and the fastest way for a brand to be seen on a street, so buyers judge caps harder than tees. We make headwear in Guangzhou on the same floor as our knitwear: 6-panel baseball caps, flat-brim snapbacks, bucket hats and knit beanies, decorated with 3D puff embroidery, flat embroidery, woven patches or screen print. Private label runs start at 100 pieces per style in mixed sizes, adult and kids, and OEM programmes work from your tech pack or a sample you post us.",
   ctas: [
     { href: "/contact", label: "Request a cap quote" },
     { href: "/products?cat=accessories", label: "Browse headwear styles" },
   ],
   specs: [
     { label: "Headwear blocks", value: "4" },
-    { label: "Minimum order", value: "50 pcs" },
+    { label: "Minimum order", value: "100 pcs" },
     { label: "Bulk lead time", value: "21–30 days" },
     { label: "Main decoration", value: "3D puff embroidery" },
   ],
@@ -114,7 +114,7 @@ const config: LandingConfig = {
   logistics: [
     {
       label: "Minimum order",
-      value: "50 pieces per style and colour, with mixed sizes inside that 50 and adult and kids sizes in the same run.",
+      value: "100 pieces per style and colour, with mixed sizes inside that 100 and adult and kids sizes in the same run.",
     },
     {
       label: "Sampling",
@@ -196,7 +196,7 @@ const config: LandingConfig = {
   faqs: [
     {
       q: "What is the minimum order for custom caps?",
-      a: "50 pieces per style and colour, with mixed sizes allowed inside that 50. Adult and kids sizes can be combined in the same run, so a first headwear order does not have to be one size curve.",
+      a: "100 pieces per style and colour, with mixed sizes allowed inside that 100. Adult and kids sizes can be combined in the same run, so a first headwear order does not have to be one size curve.",
     },
     {
       q: "How much does a custom cap cost?",

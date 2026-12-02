@@ -79,7 +79,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
               Custom caps, snapbacks, bucket hats and beanies
             </p>
             <p className="mt-2 text-[0.82rem] leading-relaxed text-white/45">
-              Four headwear blocks from 50 pcs, with 3D puff embroidery, appliqué patches, flat embroidery and
+              Four headwear blocks from 100 pcs, with 3D puff embroidery, appliqué patches, flat embroidery and
               rhinestone work shown on the cuff.
             </p>
             <span className="mt-3 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold text-violet-300 group-hover:text-violet-200">

@@ -117,7 +117,7 @@ const SPECIALTIES = [
   {
     href: "/custom-caps-manufacturer",
     title: "Custom Cap Manufacturing",
-    desc: "Baseball caps, snapbacks, bucket hats and beanies from 50 pcs, with 3D puff embroidery, woven patches and private label on the same floor as the garments.",
+    desc: "Baseball caps, snapbacks, bucket hats and beanies from 100 pcs, with 3D puff embroidery, woven patches and private label on the same floor as the garments.",
   },
 ];
 

@@ -29,7 +29,7 @@ export type CapCopy = {
 const HUB = { href: "/custom-caps-manufacturer", label: "All custom cap manufacturing" };
 
 const COMMON_TAIL: CapSpec[] = [
-  { label: "Minimum order", value: "50 pcs per style and colour" },
+  { label: "Minimum order", value: "100 pcs per style and colour" },
   { label: "Size range", value: "Adult and kids, graded on the same block" },
   { label: "Bulk lead time", value: "21–30 days after sample approval" },
 ];
@@ -84,7 +84,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
       },
       {
         q: "How many pieces is the minimum order?",
-        a: "50 pieces per style and colour, with mixed sizes inside that 50. A first order can combine adult and kids sizes in the same run.",
+        a: "100 pieces per style and colour, with mixed sizes inside that 100. A first order can combine adult and kids sizes in the same run.",
       },
     ],
     siblings: [
@@ -145,7 +145,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
       },
       {
         q: "What is the minimum order for custom snapbacks?",
-        a: "50 pieces per style and colour, mixed sizes allowed. Adult and kids sizes can run together.",
+        a: "100 pieces per style and colour, mixed sizes allowed. Adult and kids sizes can run together.",
       },
     ],
     siblings: [
@@ -205,7 +205,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
       },
       {
         q: "What is the minimum order for custom bucket hats?",
-        a: "50 pieces per style and colour, with mixed sizes inside that 50 and adult and kids sizes available in the same run.",
+        a: "100 pieces per style and colour, with mixed sizes inside that 100 and adult and kids sizes available in the same run.",
       },
     ],
     siblings: [
@@ -265,7 +265,7 @@ export const CAP_COPY: Record<string, CapCopy> = {
       },
       {
         q: "What is the minimum order for custom beanies?",
-        a: "50 pieces per style and colour, with mixed colours and adult or kids sizes inside the same run.",
+        a: "100 pieces per style and colour, with mixed colours and adult or kids sizes inside the same run.",
       },
     ],
     siblings: [

@@ -242,7 +242,7 @@ export default function Navbar() {
                               Cap &amp; Hat Manufacturing
                             </span>
                             <span className="text-[0.6rem] text-white/35 whitespace-nowrap">
-                              4 silhouettes · MOQ 50 · 21–30 days
+                              4 silhouettes · MOQ 100 · 21–30 days
                             </span>
                           </span>
                           <ArrowRight size={12} className="flex-shrink-0 text-violet-300 transition-transform group-hover/cap:translate-x-0.5" />
