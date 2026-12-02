@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
 import { getPublicProduct } from "@/lib/content/products";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
 
 export const metadata: Metadata = {
   title: "Contact Us — Get A Free Quote",
   description:
     "Get a free clothing manufacturing quote from Mulang Apparel. Send your design, tech pack or reference images by WhatsApp, email or our form.",
-  alternates: { canonical: "/contact" },
+  alternates: pilotAlternates("/contact", "en"),
 };
 
 export default async function ContactPage({ searchParams }: {

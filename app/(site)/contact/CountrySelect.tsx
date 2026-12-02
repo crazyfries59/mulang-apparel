@@ -49,7 +49,7 @@ const NAME_OVERRIDES: Record<string, string> = {
   MO: "Macao SAR, China",
 };
 
-type Country = { code: string; name: string; flag: string; dial: string };
+type Country = { code: string; name: string; label: string; flag: string; dial: string };
 
 function flagOf(code: string) {
   return String.fromCodePoint(
@@ -57,7 +57,7 @@ function flagOf(code: string) {
   );
 }
 
-function buildCountries(): Country[] {
+function buildCountries(locale: "en" | "ar"): Country[] {
   const dial = new Map<string, string>();
   for (const pair of DIAL_CODES_RAW.split(" ")) {
     const [code, num] = pair.split(":");
@@ -69,16 +69,24 @@ function buildCountries(): Country[] {
   } catch {
     names = null as unknown as Intl.DisplayNames;
   }
+  const localizedNames = locale === "ar" && names
+    ? new Intl.DisplayNames(["ar"], { type: "region" })
+    : null;
   const all = [...dial.keys()].map((code) => {
     const name = NAME_OVERRIDES[code] ?? names?.of(code) ?? code;
-    return { code, name, flag: flagOf(code), dial: "+" + dial.get(code) };
+    const label = localizedNames?.of(code) ?? name;
+    return { code, name, label, flag: flagOf(code), dial: "+" + dial.get(code) };
   });
-  const priority: Country[] = PRIORITY.map((c) =>
+  const gulfPriority = ["AE", "SA", "QA", "KW", "BH", "OM"];
+  const priorities = locale === "ar"
+    ? [...gulfPriority, ...PRIORITY.filter((code) => !gulfPriority.includes(code))]
+    : PRIORITY;
+  const priority: Country[] = priorities.map((c) =>
     all.find((x) => x.code === c)!,
   ).filter(Boolean);
   const rest = all
-    .filter((c) => !PRIORITY.includes(c.code))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .filter((c) => !priorities.includes(c.code))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
   return [...priority, ...rest];
 }
 
@@ -94,18 +102,23 @@ function aliasFor(q: string): string | undefined {
   return ALIASES[key];
 }
 
+const normalizeArabic = (str: string) => str.replace(/[أإآ]/g, "ا").replace(/[\u064B-\u065F]/g, "");
+
 export default function CountrySelect({
   id,
   value,
   onChange,
   onInvalid,
+  locale = "en",
 }: {
   id: string;
   value: string;
   onChange: (country: string) => void;
   onInvalid?: () => void;
+  locale?: "en" | "ar";
 }) {
-  const countries = useMemo(() => buildCountries(), []);
+  const countries = useMemo(() => buildCountries(locale), [locale]);
+  const arabic = locale === "ar";
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -119,12 +132,15 @@ export default function CountrySelect({
     const q = query.trim().toLowerCase().replace(/^\+/, "");
     if (!q) return countries;
     const aliased = aliasFor(q);
+    const localizedQuery = arabic ? normalizeArabic(q) : q;
     return countries.filter(
       (c) =>
         c.name.toLowerCase().includes(q) || c.dial.replace("+", "").startsWith(q) ||
+        (arabic && (normalizeArabic(c.label).includes(localizedQuery) ||
+          (c.code === "AE" && ["دبي", "dubai"].includes(q)))) ||
         (aliased !== undefined && c.name.toLowerCase() === aliased.toLowerCase()),
     );
-  }, [query, countries]);
+  }, [query, countries, arabic]);
 
   /* Click-outside / Escape to close. */
   useEffect(() => {
@@ -190,23 +206,23 @@ export default function CountrySelect({
         onBlur={() => {
           if (!value.trim()) onInvalid?.();
         }}
-        className="flex w-full items-center gap-2.5 bg-white/3 border border-white/8 rounded-xl px-4 py-3 text-sm text-left text-white focus:outline-none focus:border-violet-500/50 transition-colors"
+        className="flex w-full items-center gap-2.5 bg-white/3 border border-white/8 rounded-xl px-4 py-3 text-sm text-start text-white focus:outline-none focus:border-violet-500/50 transition-colors"
       >
         {selected ? (
           <>
             <span className="text-base leading-none">{selected.flag}</span>
-            <span className="truncate">{selected.name}</span>
-            <span className="ml-auto text-white/30 text-xs">{selected.dial}</span>
+            <span className="truncate">{selected.label}</span>
+            <bdi dir="ltr" className="ms-auto text-white/30 text-xs">{selected.dial}</bdi>
           </>
         ) : value ? (
           <span className="truncate">{value}</span>
         ) : (
-          <span className="text-white/20">Select country</span>
+          <span className="text-white/45">{arabic ? "اختر البلد" : "Select country"}</span>
         )}
         <svg
           aria-hidden
           viewBox="0 0 24 24"
-          className={`w-4 h-4 text-white/30 flex-shrink-0 transition-transform ${open ? "rotate-180" : ""} ${selected || value ? "ml-2" : "ml-auto"}`}
+          className={`w-4 h-4 text-white/30 flex-shrink-0 transition-transform ${open ? "rotate-180" : ""} ${selected || value ? "ms-2" : "ms-auto"}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -218,7 +234,7 @@ export default function CountrySelect({
       {open && (
         <div
           role="listbox"
-          aria-label="Country"
+          aria-label={arabic ? "البلد" : "Country"}
           className="absolute z-50 mt-2 w-full rounded-xl border border-white/10 bg-[#141414] shadow-2xl shadow-black/50 overflow-hidden"
         >
           <div className="p-2 border-b border-white/8">
@@ -231,7 +247,7 @@ export default function CountrySelect({
                 setActive(0);
               }}
               onKeyDown={onKeyDown}
-              placeholder="Search country or code…"
+              placeholder={arabic ? "ابحث باسم البلد أو رمز الاتصال…" : "Search country or code…"}
               className="w-full bg-white/3 border border-white/8 rounded-lg px-3 py-2 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-violet-500/50"
             />
           </div>
@@ -244,13 +260,13 @@ export default function CountrySelect({
                   aria-selected={c.name === value}
                   onMouseEnter={() => setActive(i)}
                   onClick={() => pick(c.name)}
-                  className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-left transition-colors ${
+                  className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-start transition-colors ${
                     i === active ? "bg-violet-500/15 text-white" : "text-white/70 hover:bg-white/5"
                   } ${c.name === value ? "text-violet-300" : ""}`}
                 >
                   <span className="text-base leading-none">{c.flag}</span>
-                  <span className="truncate">{c.name}</span>
-                  <span className="ml-auto text-white/25 text-xs">{c.dial}</span>
+                  <span className="truncate">{c.label}</span>
+                  <bdi dir="ltr" className="ms-auto text-white/25 text-xs">{c.dial}</bdi>
                 </button>
               </li>
             ))}
@@ -259,18 +275,18 @@ export default function CountrySelect({
                 <button
                   type="button"
                   onClick={() => pick(query.trim().slice(0, 100))}
-                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-left text-violet-300 hover:bg-white/5"
+                  className="flex w-full items-center gap-2.5 px-3 py-2.5 text-sm text-start text-violet-300 hover:bg-white/5"
                 >
                   <span className="text-white/25">+</span>
                   <span>
-                    Use &ldquo;{query.trim()}&rdquo;
+                    {arabic ? "استخدم" : "Use"} &ldquo;{query.trim()}&rdquo;
                   </span>
                 </button>
               </li>
             )}
             {noMatch && (
               <li className="px-3 py-2 text-xs text-white/30">
-                No matching country — your own entry is accepted as typed.
+                {arabic ? "لا توجد نتيجة مطابقة. يمكنك استخدام الاسم الذي أدخلته." : "No matching country — your own entry is accepted as typed."}
               </li>
             )}
           </ul>

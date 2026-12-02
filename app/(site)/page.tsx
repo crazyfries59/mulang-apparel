@@ -1,6 +1,9 @@
 import HomeClient from "./HomeClient";
 import { CATEGORIES } from "./products/data";
 import { getPublicProducts } from "@/lib/content/products";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
+
+export const metadata = { alternates: pilotAlternates("/", "en") };
 
 /* Rendered once and served from the CDN for 10 minutes. Every page used to be
    force-dynamic, which meant a Supabase round-trip before the first byte of HTML

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import CategoryLanding, { type LandingConfig } from "@/components/CategoryLanding";
 import { getPublicProducts } from "@/lib/content/products";
 import { SITE_URL } from "@/lib/site";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
 
 export const revalidate = 600;
 
@@ -182,7 +183,7 @@ const config: LandingConfig = {
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: PAGE_PATH },
+  alternates: pilotAlternates(PAGE_PATH, "en"),
   openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE_URL}${PAGE_PATH}` },
 };
 
