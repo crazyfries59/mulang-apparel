@@ -41,7 +41,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      no longer queued ahead of the money pages. Re-add selected styles once the
      domain has authority and the pages carry unique copy. */
 
-  /* The four headwear pages are the exception: they are category pages behind a
+  /* The five headwear pages are the exception: they are category pages behind a
      product URL, each with its own long-form copy in lib/content/cap-copy.ts and
      a link from /custom-caps-manufacturer. Listing them is what moves headwear
      from "discovered through a client-rendered grid" to "queued". */
@@ -50,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "custom-snapback-manufacturer",
     "custom-bucket-hat-manufacturer",
     "custom-beanie-manufacturer",
+    "custom-african-print-hat-manufacturer",
   ].map((slug) => ({
     url: `${SITE_URL}/products/${slug}`,
     changeFrequency: "monthly" as const,

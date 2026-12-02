@@ -275,6 +275,72 @@ export const CAP_COPY: Record<string, CapCopy> = {
       HUB,
     ],
   },
+
+  /* The fifth headwear SKU. It sat on the generic template with no copy and no
+     sitemap entry, even though wax print is the only headwear line that is not
+     a solid-colour block — and the only one where the fabric fights the pattern
+     cutting. */
+  "custom-african-print-hat-manufacturer": {
+    title: "Custom African Print Hat Manufacturer | Ankara Hats",
+    description:
+      "Custom African print hats from 100 pcs: Ankara wax fabric, pattern-matched front panels, bucket and 6-panel blocks. FOB Guangzhou, 21-30 days.",
+    lead: "Wax print is the one headwear fabric where the cutter, not the designer, decides how the hat looks. The print has a large repeat, so where each panel is cut determines whether the motif lands centred on the crown or gets sliced by a seam. We lay the pattern on the fabric before cutting and quote the fabric waste that comes with it.",
+    sections: [
+      {
+        heading: "Pattern matching is the real work",
+        paragraphs: [
+          "Ankara and wax print fabrics run a motif repeat that can be wider than the front panel of a cap. Cut the panels anywhere and the hat still works, but the pattern reads as random — a stripe cut off mid-flow, a flower split by the centre seam. Cut them on a laid-out repeat and the front of the hat becomes a composed design, which is what buyers are actually paying for.",
+          "That layout costs fabric. A matched run uses more metres per hat than an unmatched one, and the difference grows as the repeat gets larger. We quote the matched version separately so the price reflects a decision rather than appearing as an unexplained premium.",
+        ],
+      },
+      {
+        heading: "Wax fabric does not behave like plain cotton",
+        paragraphs: [
+          "Real wax print is a cotton printed on both faces, so the pattern survives the inside of a folded brim. Imitation wax is printed on one face and costs less; it also reads flatter when the brim is turned. Both shrink by a few percent on the first wash, which is why the fabric is pre-shrunk before cutting rather than after — a hat cut from untreated wax will come back a size small from the customer.",
+          "The print also releases dye early on. Deep indigo and black grounds bleed onto pale linings and onto light-coloured panels sewn beside them, so a two-colour hat is planned around which colour sits where, not just how it looks on the sketch.",
+        ],
+      },
+      {
+        heading: "Decoration has to sit with the print, not on top of it",
+        paragraphs: [
+          "Embroidery disappears on a busy wax ground. A multi-colour front mark competes with the motif and both lose, so the usual answer is a solid panel, a contrast band, or a woven patch that gives the logo its own ground to sit on. A single-colour mark in a colour pulled from the print reads better than a full-colour one.",
+          "Bucket hats and 6-panel caps take the fabric differently. A bucket brim shows more printed surface and is the better showcase for a large repeat; a 6-panel crown breaks the print across six seams, which suits tighter geometric motifs more than large florals.",
+        ],
+      },
+    ],
+    specs: [
+      { label: "Fabric", value: "100% cotton wax print (Ankara), real or imitation wax" },
+      { label: "Block", value: "Bucket, 6-panel or camper" },
+      { label: "Print", value: "Pattern-matched on front panels, or cut unmatched" },
+      { label: "Lining", value: "Optional cotton lining, colour matched to the print" },
+      { label: "Decoration", value: "Woven patch, contrast band, single-colour embroidery" },
+      ...COMMON_TAIL,
+    ],
+    faqs: [
+      {
+        q: "What is the difference between real wax and imitation wax print?",
+        a: "Real wax is printed on both faces of the cotton, so the pattern shows through the inside of a turned brim and keeps its depth after washing. Imitation wax is printed on one face only. It costs less and is the usual choice for promotional volume; real wax is worth it when the hat is sold as a fashion product and the inside will be seen.",
+      },
+      {
+        q: "Can you match the print across the seams?",
+        a: "Yes, on the front panels where it is visible. Send the fabric or a photo of the repeat and we lay out the panels on the motif before cutting. Matching uses more fabric per hat, so it is quoted as its own line rather than folded into the unit price.",
+      },
+      {
+        q: "Will the hat shrink after washing?",
+        a: "Wax print cotton shrinks by a few percent on the first wash, so the fabric is pre-shrunk before cutting and the block is graded on the finished measurement. Wash cold and expect the first wash to release some dye, particularly on deep indigo and black grounds.",
+      },
+      {
+        q: "What is the minimum order for African print hats?",
+        a: "100 pieces per style and colour, with adult and kids sizes mixed inside that 100. A matched print run is quoted on its own fabric consumption, so a large repeat needs more metres than a small one at the same quantity.",
+      },
+    ],
+    siblings: [
+      { href: "/products/custom-baseball-cap-manufacturer", label: "Custom baseball cap manufacturing" },
+      { href: "/products/custom-bucket-hat-manufacturer", label: "Custom bucket hat manufacturing" },
+      { href: "/products/custom-beanie-manufacturer", label: "Custom beanie manufacturing" },
+      HUB,
+    ],
+  },
 };
 
 export const capCopyFor = (slug: string): CapCopy | undefined => CAP_COPY[slug];

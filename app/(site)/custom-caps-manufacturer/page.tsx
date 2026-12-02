@@ -265,6 +265,7 @@ const config: LandingConfig = {
     { href: "/products/custom-snapback-manufacturer", label: "Custom snapback manufacturing" },
     { href: "/products/custom-bucket-hat-manufacturer", label: "Custom bucket hat manufacturing" },
     { href: "/products/custom-beanie-manufacturer", label: "Custom beanie manufacturing" },
+    { href: "/products/custom-african-print-hat-manufacturer", label: "Custom African print hat manufacturing" },
     { href: "/t-shirt-manufacturer", label: "T-shirt manufacturer in China" },
     { href: "/custom-streetwear-manufacturer", label: "Custom streetwear manufacturer" },
   ],
