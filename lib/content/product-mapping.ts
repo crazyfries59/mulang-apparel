@@ -1,5 +1,5 @@
 import type { Attributes, Intro, Product } from "@/app/(site)/products/data";
-import { COVER_OVERRIDES } from "@/app/(site)/products/cover-overrides";
+import { applyGalleryOverrides, COVER_OVERRIDES } from "@/app/(site)/products/cover-overrides";
 
 const ATTR_KEYS: (keyof Attributes)[] = ["fit", "composition", "fabric", "weight", "look", "for", "occasion"];
 
@@ -85,6 +85,10 @@ export function mapCmsProduct(document: CmsProductDocument): Product {
     gallery.unshift(coverImage);
   }
 
+  /* Two headwear shelves still carry a marketplace shot mid-gallery. The swap
+     list replaces those in place, so the shot count is unchanged. */
+  const finalGallery = applyGalleryOverrides(document.slug, gallery);
+
   return {
     id: document.productCode?.trim() || "—",
     name: document.name,
@@ -99,7 +103,7 @@ export function mapCmsProduct(document: CmsProductDocument): Product {
     img: coverImage,
     desc: document.description?.trim() || "",
     sizes: document.sizes?.trim() || undefined,
-    gallery: gallery.length ? gallery : coverImage ? [coverImage] : [],
+    gallery: finalGallery.length ? finalGallery : coverImage ? [coverImage] : [],
     slug: document.slug,
     intro,
     details: (document.details ?? [])

@@ -8,7 +8,7 @@
    ───────────────────────────────────────────────────────────────── */
 
 import raw from "./hongyu-products.json" with { type: "json" };
-import { COVER_OVERRIDES } from "./cover-overrides";
+import { applyGalleryOverrides, COVER_OVERRIDES } from "./cover-overrides";
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -164,7 +164,10 @@ const moqFor = (top: string) => (top === "accessories" ? "100 pcs" : "50 pcs");
 const leadFor = (_top: string) => "21-30 days";
 
 export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
-  const imgs = (p.imgs.length ? p.imgs : []).map((_, i) => localImg(p.top, p.slug, "img", i));
+  const imgs = applyGalleryOverrides(
+    p.slug,
+    (p.imgs.length ? p.imgs : []).map((_, i) => localImg(p.top, p.slug, "img", i)),
+  );
   const name = debrand(p.name.replace(/^#?\s*/, "").trim());
   const intro = cleanIntro((p.intro ?? {}) as Intro);
   // prefer the real Material / Weight from the scraped intro when present
@@ -175,6 +178,7 @@ export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
     const m = intro.Weight?.match(/(\d{2,3})\s?gsm/i) || intro.Weight?.match(/(\d{2,3})\s?g\b/i);
     if (m) gsm = `${m[1]}GSM`;
   }
+  const cover = COVER_OVERRIDES[p.slug];
   return {
     id: extractId(p.name),
     name: debrand(cleanName(p.name)),
@@ -189,7 +193,7 @@ export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
     img: COVER_OVERRIDES[p.slug] ?? (imgs[0] || ""),
     desc: intro.Feature?.trim() || name,
     sizes: intro.Size?.trim(),
-    gallery: imgs.length ? imgs : [imgs[0] || ""],
+    gallery: cover ? [cover, ...imgs.filter((src) => src !== cover)] : imgs.length ? imgs : [imgs[0] || ""],
     slug: p.slug,
     intro,
     details: (p.details ?? []).map((_, i) => localImg(p.top, p.slug, "detail", i)),

@@ -13,9 +13,9 @@ const HEADWEAR_SHOTS = [
   { src: "/images/caps/cap-snapback-black-white-puff-embroidery-front.webp", alt: "Black flat-brim snapback with white 3D puff lettering" },
   { src: "/images/caps/cap-blank-trucker-olive-mesh-back.webp", alt: "Blank olive six-panel cap with mesh back for private label" },
   { src: "/images/caps/cap-rhinestone-embroidery-black-front.webp", alt: "Black cap with rhinestone lettering on the front panel" },
-  { src: "/images/caps/cap-5panel-cyan-patch-embroidery-front.webp", alt: "Cyan five-panel cap with a woven patch and chain-stitch script" },
+  { src: "/images/caps/cap-bucket-hat-front.webp", alt: "Orange bucket hat with a short downturned brim" },
   { src: "/images/caps/cap-bucket-orange-badges-front.webp", alt: "Orange custom bucket hat with embroidered badges" },
-  { src: "/images/caps/cap-dad-washed-grey-front.webp", alt: "Washed grey dad cap with a low unstructured crown" },
+  { src: "/images/caps/cap-beanie-rib-knit-smiley-embroidery-front.webp", alt: "Blue rib-knit beanie with a flat embroidered smiley on the cuff" },
 ];
 
 /**
