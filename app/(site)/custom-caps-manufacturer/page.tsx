@@ -21,7 +21,7 @@ const FEATURED = [
 const config: LandingConfig = {
   eyebrow: "Headwear OEM · Private label · Embroidery",
   h1: "Custom Caps Manufacturer",
-  lead: "A cap is the cheapest item in a drop and the fastest way for a brand to be seen on a street, so buyers judge caps harder than tees. We make headwear in Guangzhou on the same floor as our knitwear: 6-panel baseball caps, flat-brim snapbacks, bucket hats and knit beanies, decorated with 3D puff embroidery, flat embroidery, woven patches or screen print. Private label runs start at 100 pieces per style in mixed sizes, adult and kids, and OEM programmes work from your tech pack or a sample you post us.",
+  lead: "We make headwear in Guangzhou on the same floor as our knitwear: 6-panel baseball caps, flat-brim snapbacks, bucket hats and knit beanies, decorated with 3D puff embroidery, flat embroidery, woven patches or screen print. Private label runs start at 100 pieces per style in mixed sizes, adult and kids, and OEM programmes work from your tech pack or a sample you post us.",
   ctas: [
     { href: "/contact", label: "Request a cap quote" },
     { href: "/products?cat=accessories", label: "Browse headwear styles" },
@@ -32,49 +32,81 @@ const config: LandingConfig = {
     { label: "Bulk lead time", value: "21–30 days" },
     { label: "Main decoration", value: "3D puff embroidery" },
   ],
+  /* Twelve blocks from current production, shown straight under the hero:
+     buyers judge headwear on shape first, so the pictures do the selling and
+     the copy below explains what the pictures cannot show. */
+  styleWall: {
+    title: "Headwear from the line",
+    note: "Six-panel caps, truckers, snapbacks, bucket hats and knits — current production, not renders.",
+    shots: [
+      { src: "/images/caps/cap-6panel-navy-script-embroidery-front.webp", alt: "Navy six-panel baseball cap with yellow script embroidery on the front panel" },
+      { src: "/images/caps/cap-baseball-red-3d-embroidery-front.webp", alt: "Red structured baseball cap with white 3D puff lettering" },
+      { src: "/images/caps/cap-trucker-teal-black-puff-embroidery-front.webp", alt: "Teal and black trucker cap with 3D puff embroidery and mesh back panels" },
+      { src: "/images/caps/cap-snapback-black-white-puff-embroidery-front.webp", alt: "Black flat-brim snapback cap with white 3D puff lettering across the front" },
+      { src: "/images/caps/cap-blank-trucker-olive-mesh-back.webp", alt: "Blank olive six-panel cap with a mesh back, ready for private label" },
+      { src: "/images/caps/cap-cartoon-embroidery-black-front.webp", alt: "Black cap with multicolour cartoon embroidery and a washed finish" },
+      { src: "/images/caps/cap-rhinestone-embroidery-black-front.webp", alt: "Black cap with rhinestone studs forming a cursive letter on the front panel" },
+      { src: "/images/caps/cap-puff-embroidery-dusty-brown-front.webp", alt: "Dusty brown six-panel cap with raised 3D puff embroidery and crystal speckles" },
+      { src: "/images/caps/cap-5panel-cyan-patch-embroidery-front.webp", alt: "Cyan five-panel cap with a woven patch and chain-stitch script on the front" },
+      { src: "/images/caps/cap-bucket-orange-embroidered-side.webp", alt: "Orange custom bucket hat with embroidered badges on the crown and brim" },
+      { src: "/images/caps/cap-camper-jeep-patch-sunset-front.webp", alt: "Camper cap with a woven patch and a printed sunset scene on the front panel" },
+      { src: "/images/caps/cap-baseball-navy-embroidery-side.webp", alt: "Navy baseball cap seen from the side, showing side-panel embroidery" },
+    ],
+  },
   intro: {
     title: "What a Cap Manufacturer Has to Get Right",
     paragraphs: [
-      "A cap looks like a simple product and behaves like a precise one. Six panels have to meet at a point that sits on the crown instead of twisting to one side, the front panel needs enough body to carry a 3D embroidery without the crown collapsing, and the sweatband has to hold the finished circumference after the fabric has been washed and the embroidery has pulled it in. Those are pattern and construction decisions, and they are made before the first cut, not fixed at the end of the line.",
-      "The second thing buyers underestimate is how much the decoration changes the garment. Puff embroidery adds height and weight to a front panel that was graded flat; a leather patch sewn across a seam changes how the brim sits; a metal eyelet or a heavier buckle turns a light cap into one that reads premium or cheap depending on the trims, not the fabric. On a cap the logo is 40% of the product, so decoration and construction cannot be quoted as separate line items.",
-      "We run headwear next to our jersey and fleece lines, which is why we can hold one standard across a mixed drop: the same embroidery threads, the same woven label supplier, the same packing spec as the tees and hoodies in the same order. That matters when a brand ships caps as an add-on — the headwear has to look like it came out of the same factory as the garment it sits beside.",
+      "A cap looks simple and behaves like a precise product. Six panels have to meet at a point that sits on the crown instead of twisting to one side, the front panel needs enough body to carry 3D embroidery without collapsing, and the sweatband has to hold the finished circumference after the fabric is washed. Those are pattern decisions, made before the first cut.",
+      "Decoration changes the garment more than buyers expect. Puff embroidery adds height to a panel graded flat, a leather patch sewn across a seam moves the brim, and metal eyelets or a heavier buckle decide whether a cap reads premium or cheap. On a cap the logo is 40% of the product. We run headwear beside our jersey and fleece lines, so caps, tees and hoodies in one drop share threads, labels and packing spec.",
     ],
   },
   groups: [
     {
       title: "6-panel baseball caps",
-      body: "Structured or unstructured, curved brim, cotton twill or brushed cotton, with a plastic snap, metal buckle or strapback closure. The workhorse of promo and retail ranges.",
+      body: "Structured or unstructured, curved brim, cotton twill or brushed cotton, with a plastic snap, metal buckle or strapback closure.",
       href: "/products/custom-baseball-cap-manufacturer",
+      img: "/images/caps/cap-baseball-palm-house-front.webp",
+      alt: "Red six-panel baseball cap with flat embroidery on the front panel",
     },
     {
       title: "Flat-brim snapbacks",
-      body: "Wider flat brim, higher crown and a plastic snapback closure. Built for large front embroidery and flat-stitch blocks, and the shape most streetwear capsules open with.",
+      body: "Wider flat brim, higher crown and a plastic snapback closure, built for large front embroidery and flat-stitch blocks.",
       href: "/products/custom-snapback-manufacturer",
+      img: "/images/caps/cap-snapback-black-yellow-front.webp",
+      alt: "Black flat-brim snapback cap with a yellow brim and embroidered front mark",
     },
     {
       title: "Bucket hats",
-      body: "Short or wide downturned brim in cotton, canvas or pigment-dyed fabric. Reversible and packable versions are made by dropping the interlining on one side.",
+      body: "Short or wide downturned brim in cotton, canvas or pigment-dyed fabric. Reversible and packable versions drop the interlining on one side.",
       href: "/products/custom-bucket-hat-manufacturer",
+      img: "/images/caps/cap-bucket-orange-badges-front.webp",
+      alt: "Orange custom bucket hat with embroidered badges around the crown",
     },
     {
       title: "Knit beanies",
       body: "Rib-knit or cable-knit cuffs in acrylic and wool blends, with woven labels, leather tabs or cuff embroidery. Cuff length and stretch are specified, not assumed.",
       href: "/products/custom-beanie-manufacturer",
+      img: "/images/caps/beanie-flat-embroidery-cuff.webp",
+      alt: "Four rib-knit beanies with single-colour flat embroidery on the cuffs",
     },
     {
       title: "Dad caps & 5-panel",
       body: "Soft, unstructured, low-profile. Usually garment washed for a worn hand feel, with a fabric strap and metal slider instead of plastic snaps.",
       href: "/products?cat=accessories",
+      img: "/images/caps/cap-dad-washed-grey-front.webp",
+      alt: "Washed grey dad cap with a low unstructured crown and a fabric strap",
     },
     {
       title: "Trims & hardware",
       body: "Woven and leather patches, metal eyelets, custom buckles, drawcords and interior taping — the parts that separate a retail cap from a giveaway.",
       href: "/labels-tags-packaging",
+      img: "/images/caps/cap-trucker-tan-round-patch-side.webp",
+      alt: "Trucker cap with a round woven patch on the front and a tan brim",
     },
   ],
   weight: {
     title: "Cap Fabric and Structure — What to Pick",
-    note: "Send a cap you already sell and we will match the hand feel, the crown height and the brim stiffness before sampling. Crown height and brim curve are written into the spec sheet, not left to the sample room.",
+    note: "Send a cap you already sell and we match the hand feel, crown height and brim stiffness before sampling. Crown height and brim curve go into the spec sheet, not left to the sample room.",
     rows: [
       { weight: "240–280 gsm", fabric: "Cotton twill, 6-panel structured", best: "Retail caps that must keep their shape" },
       { weight: "300–340 gsm", fabric: "Heavy brushed cotton twill", best: "Premium fronts with 3D puff embroidery" },
@@ -87,10 +119,10 @@ const config: LandingConfig = {
   finishing: {
     title: "Cap Decoration and Finishing",
     items: [
-      { name: "3D puff embroidery", body: "Raised foam-underlay embroidery for front panels, up to 12 threads. Adds height, so the panel is graded for it." },
-      { name: "Flat embroidery", body: "Crisp flat-stitch marks for side panels, back arches and cuffs, where puff would distort the shape." },
+      { name: "3D puff embroidery", body: "Raised foam-underlay embroidery for front panels, up to 12 threads. It adds height, so the panel is graded for it." },
+      { name: "Flat embroidery", body: "Flat-stitch marks for side panels, back arches and cuffs, where puff would distort the shape." },
       { name: "Screen print", body: "Plastisol and water-based print for large all-over graphics, usually on unstructured or 5-panel bodies." },
-      { name: "Woven & leather patches", body: "Woven labels, laser-cut leather and suede patches, stitched flat or over a seam." },
+      { name: "Woven & leather patches", body: "Woven labels and laser-cut leather or suede patches, stitched flat or over a seam." },
       { name: "Metal trims & eyelets", body: "Brass eyelets, metal buckles, custom snaps and interior taping for a retail finish." },
       { name: "Private label", body: "Woven interior labels, size tags, hangtags and polybags matched to the rest of the drop." },
     ],
@@ -196,35 +228,35 @@ const config: LandingConfig = {
   faqs: [
     {
       q: "What is the minimum order for custom caps?",
-      a: "100 pieces per style and colour, with mixed sizes allowed inside that 100. Adult and kids sizes can be combined in the same run, so a first headwear order does not have to be one size curve.",
+      a: "100 pieces per style and colour, mixed sizes allowed inside that 100. Adult and kids sizes can run together, so a first order does not need a full size curve.",
     },
     {
       q: "How much does a custom cap cost?",
-      a: "The price is driven by the block, the fabric and the stitch count rather than by the cap type alone. A 6-panel cotton twill cap with a one-colour front mark sits at the bottom of the range; a heavy brushed twill snapback with 3D puff embroidery across the front, a woven side patch and metal eyelets sits at the top. Send the artwork and we quote against a real spec.",
+      a: "Price follows the block, the fabric and the stitch count, not the cap type. A 6-panel cotton twill cap with a one-colour front mark sits at the bottom of the range; a brushed twill snapback with 3D puff across the front, a woven side patch and metal eyelets sits at the top. Send the artwork and we quote a real spec.",
     },
     {
       q: "Can you match a cap sample I already have?",
-      a: "Yes. Post us the cap or send clear photos with measurements — crown height, brim length and curve, panel count, closure type and sweatband width. We match the shape first, then the fabric hand feel, then the decoration.",
+      a: "Yes. Post the cap or send photos with measurements: crown height, brim length and curve, panel count, closure and sweatband width. We match shape first, then fabric hand feel, then decoration.",
     },
     {
       q: "Which decoration is best for caps?",
-      a: "3D puff embroidery for front panels that need to read from a distance, flat embroidery for side and back marks where puff would distort the panel, screen print for large all-over graphics, and woven or leather patches when the design needs a hard edge. The method follows the panel, not the artwork.",
+      a: "3D puff for front panels that must read from a distance, flat embroidery for side and back marks, screen print for large all-over graphics, woven or leather patches where the design needs a hard edge. The method follows the panel, not the artwork.",
     },
     {
       q: "How long does a cap order take?",
-      a: "21–30 days after sample approval for most embroidered orders. Custom metal trims, dyed-to-match fabric and high stitch counts add process days, and those are quoted per style rather than assumed.",
+      a: "21–30 days after sample approval on most embroidered orders. Custom metal trims, dyed-to-match fabric and high stitch counts add days, quoted per style rather than assumed.",
     },
     {
       q: "Do you make caps to match a t-shirt or hoodie order?",
-      a: "Yes, and this is where most headwear orders come from. The embroidery threads, woven labels, hangtags and polybags are specified together with the garments so the cap looks like part of the same drop rather than an afterthought.",
+      a: "Yes — most headwear orders come from here. Threads, woven labels, hangtags and polybags are specified with the garments, so the cap looks like part of the same drop.",
     },
     {
       q: "Can caps be made in kids sizes?",
-      a: "Yes. Adult and kids sizes are graded on the same block, and the closure is adjusted for the smaller circumference rather than simply scaled down.",
+      a: "Yes. Kids sizes are graded on the same block and the closure is adjusted for the smaller circumference, not simply scaled down.",
     },
     {
       q: "Do you ship custom caps to the US and Europe?",
-      a: "We ship FOB Guangzhou or to a forwarder you nominate, and we prepare the export documents. Import duties and destination charges sit with you.",
+      a: "FOB Guangzhou or to a forwarder you nominate. We prepare the export documents; duties and destination charges sit with you.",
     },
   ],
   relatedTitle: "Keep Reading",

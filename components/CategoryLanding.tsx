@@ -9,7 +9,7 @@ import type { Product } from "@/app/(site)/products/data";
  * rather than assembled on the client. The FAQ uses <details> so it needs no JS.
  */
 
-export type LandingGroup = { title: string; body: string; href: string };
+export type LandingGroup = { title: string; body: string; href: string; img?: string; alt?: string };
 export type LandingWeight = { weight: string; fabric: string; best: string };
 export type LandingProgram = { title: string; body: string; href: string; cta: string };
 export type LandingFaq = { q: string; a: string };
@@ -40,6 +40,9 @@ export type LandingConfig = {
   productCovers?: Record<string, string>;
   /** Optional gallery wall rendered under the product grid. */
   gallery?: { title: string; note: string; shots: LandingShot[] };
+  /** Optional style wall rendered directly under the hero: real factory shots,
+   *  one per style, captions omitted so the pictures carry the section. */
+  styleWall?: { title: string; note: string; shots: LandingShot[] };
   /** Optional decoration strip: wide shots of one product family, each with its
    *  own label and one-line explanation (used for the beanie cuff treatments).
    *  `placement` decides whether it sits directly under the product grid (so it
@@ -148,6 +151,34 @@ export default function CategoryLanding({
         </dl>
       </section>
 
+      {/* Style wall — real shots of the blocks we run, straight under the hero */}
+      {config.styleWall && config.styleWall.shots.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 pb-6 md:pb-10">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 style={DISPLAY} className="text-xl md:text-2xl">
+              {config.styleWall.title}
+            </h2>
+            <p className="max-w-xl text-[0.78rem] leading-relaxed text-[#71717a]">{config.styleWall.note}</p>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+            {config.styleWall.shots.map((shot) => (
+              <figure
+                key={shot.src}
+                className="group relative aspect-square overflow-hidden rounded-xl border border-white/[0.07] bg-[#101010]"
+              >
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  fill
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Intro */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
         <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
@@ -170,13 +201,28 @@ export default function CategoryLanding({
             <Link
               key={group.title}
               href={group.href}
-              className="group rounded-2xl border border-white/[0.07] bg-[#111111] p-6 transition-colors hover:border-[#8b5cf6]/45 hover:bg-[#171717]"
+              className={`group flex flex-col rounded-2xl border border-white/[0.07] bg-[#111111] transition-colors hover:border-[#8b5cf6]/45 hover:bg-[#171717] ${
+                group.img ? "overflow-hidden" : "p-6"
+              }`}
             >
-              <h3 className="text-base font-semibold text-[#f5f5f5]">{group.title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#a1a1aa]">{group.body}</p>
-              <span className="mt-4 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#a78bfa] group-hover:text-[#c4b5fd]">
-                View styles →
-              </span>
+              {group.img && (
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0d0d0d]">
+                  <Image
+                    src={group.img}
+                    alt={group.alt ?? group.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                </div>
+              )}
+              <div className={group.img ? "flex flex-1 flex-col p-6" : "flex flex-1 flex-col"}>
+                <h3 className="text-base font-semibold text-[#f5f5f5]">{group.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#a1a1aa]">{group.body}</p>
+                <span className="mt-auto pt-4 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#a78bfa] group-hover:text-[#c4b5fd]">
+                  View styles →
+                </span>
+              </div>
             </Link>
           ))}
         </div>

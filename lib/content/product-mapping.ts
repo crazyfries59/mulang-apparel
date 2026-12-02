@@ -1,4 +1,5 @@
 import type { Attributes, Intro, Product } from "@/app/(site)/products/data";
+import { COVER_OVERRIDES } from "@/app/(site)/products/cover-overrides";
 
 const ATTR_KEYS: (keyof Attributes)[] = ["fit", "composition", "fabric", "weight", "look", "for", "occasion"];
 
@@ -71,8 +72,18 @@ export function mapCmsProduct(document: CmsProductDocument): Product {
   const gallery = (document.gallery ?? [])
     .map((item) => item.image?.trim() ?? "")
     .filter(Boolean);
-  const coverImage = document.coverImage?.trim() || gallery[0] || "";
-  if (coverImage && !gallery.includes(coverImage)) gallery.unshift(coverImage);
+  const catalogueCover = document.coverImage?.trim() || gallery[0] || "";
+  /* A few blocks carry a marketplace photo as their catalogue cover. Swap in the
+     factory shot (and put it first in the gallery) so the card, the detail page
+     and the landing page show the same product. */
+  const override = COVER_OVERRIDES[document.slug];
+  const coverImage = override || catalogueCover;
+  if (override) {
+    const rest = gallery.filter((src) => src !== override);
+    gallery.splice(0, gallery.length, override, ...rest);
+  } else if (coverImage && !gallery.includes(coverImage)) {
+    gallery.unshift(coverImage);
+  }
 
   return {
     id: document.productCode?.trim() || "—",

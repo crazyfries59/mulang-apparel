@@ -1,7 +1,22 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { CATEGORIES, type Product } from "@/app/(site)/products/data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
+
+/* Eight blocks from the headwear line, shown on the catalogue page because the
+   accessories shelf only holds five SKUs. Server-rendered, so the pictures and
+   their alt text reach the crawler instead of waiting on the client filter. */
+const HEADWEAR_SHOTS = [
+  { src: "/images/caps/cap-6panel-navy-script-embroidery-front.webp", alt: "Navy six-panel baseball cap with yellow script embroidery" },
+  { src: "/images/caps/cap-trucker-teal-black-puff-embroidery-front.webp", alt: "Teal trucker cap with 3D puff embroidery and mesh back" },
+  { src: "/images/caps/cap-snapback-black-white-puff-embroidery-front.webp", alt: "Black flat-brim snapback with white 3D puff lettering" },
+  { src: "/images/caps/cap-blank-trucker-olive-mesh-back.webp", alt: "Blank olive six-panel cap with mesh back for private label" },
+  { src: "/images/caps/cap-rhinestone-embroidery-black-front.webp", alt: "Black cap with rhinestone lettering on the front panel" },
+  { src: "/images/caps/cap-5panel-cyan-patch-embroidery-front.webp", alt: "Cyan five-panel cap with a woven patch and chain-stitch script" },
+  { src: "/images/caps/cap-bucket-orange-badges-front.webp", alt: "Orange custom bucket hat with embroidered badges" },
+  { src: "/images/caps/cap-dad-washed-grey-front.webp", alt: "Washed grey dad cap with a low unstructured crown" },
+];
 
 /**
  * Server-rendered category + landing-page links under the catalogue grid.
@@ -87,6 +102,32 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
             </span>
           </Link>
         </div>
+
+        {/* Headwear strip — keeps the cap line visible on the catalogue page */}
+        <Link href="/custom-caps-manufacturer" className="group mt-12 block">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="label">Headwear from the line</h2>
+            <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-violet-300 group-hover:text-violet-200">
+              Custom cap manufacturing <ArrowRight size={11} />
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-4 gap-2 md:grid-cols-8">
+            {HEADWEAR_SHOTS.map((shot) => (
+              <div
+                key={shot.src}
+                className="relative aspect-square overflow-hidden rounded-lg border border-white/[0.07] bg-white/[0.03]"
+              >
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  fill
+                  sizes="(max-width: 768px) 25vw, 12vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </div>
+            ))}
+          </div>
+        </Link>
       </div>
     </section>
   );

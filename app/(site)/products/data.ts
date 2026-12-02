@@ -8,6 +8,7 @@
    ───────────────────────────────────────────────────────────────── */
 
 import raw from "./hongyu-products.json" with { type: "json" };
+import { COVER_OVERRIDES } from "./cover-overrides";
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -185,7 +186,7 @@ export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
     lead: leadFor(p.top),
     fabric,
     badge: "",
-    img: imgs[0] || "",
+    img: COVER_OVERRIDES[p.slug] ?? (imgs[0] || ""),
     desc: intro.Feature?.trim() || name,
     sizes: intro.Size?.trim(),
     gallery: imgs.length ? imgs : [imgs[0] || ""],
