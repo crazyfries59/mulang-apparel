@@ -142,6 +142,9 @@ export default function MinimumOrderQuantityContent() {
       <P>
         You can also validate demand before bulk production with samples, a small preorder campaign, or a focused launch assortment. A sample is for checking fit and construction; it is not automatically evidence that the bulk MOQ can be reduced. Confirm the production minimum separately.
       </P>
+      <P>
+        Headwear is often the cheapest place to test a first run. <Link href="/custom-caps-manufacturer" className="text-violet-300 hover:text-white underline underline-offset-4">Custom caps start at 100 pieces</Link> per style and colour, adult and kids sizes can be mixed inside that 100, and the decoration is settled on one front panel — so four or five colourways fit inside an order that a full cut-and-sew range would not.
+      </P>
 
       <CTA />
 
@@ -173,6 +176,10 @@ export default function MinimumOrderQuantityContent() {
       <aside aria-label="Related manufacturing resources" className="mt-10 border-t border-white/10 pt-6">
         <h2 className="font-syne font-bold text-white text-lg mb-3">Continue planning your production</h2>
         <ul className="space-y-3 text-sm">
+          <li><Link href="/custom-caps-manufacturer" className="text-violet-300 hover:text-white underline underline-offset-4">Custom cap manufacturing at a 100-piece minimum</Link></li>
+          <li><Link href="/t-shirt-manufacturer" className="text-violet-300 hover:text-white underline underline-offset-4">Custom T-shirt manufacturing and fabric weights</Link></li>
+          <li><Link href="/custom-hoodie-manufacturer" className="text-violet-300 hover:text-white underline underline-offset-4">Custom hoodie manufacturing from 50 pieces</Link></li>
+          <li><Link href="/custom-streetwear-manufacturer" className="text-violet-300 hover:text-white underline underline-offset-4">Streetwear production for a first drop</Link></li>
           <li><Link href="/blog/china-clothing-manufacturer-tips" className="text-violet-300 hover:text-white underline underline-offset-4">How to evaluate a clothing manufacturer in China</Link></li>
           <li><Link href="/services" className="text-violet-300 hover:text-white underline underline-offset-4">Explore OEM and ODM clothing services</Link></li>
         </ul>

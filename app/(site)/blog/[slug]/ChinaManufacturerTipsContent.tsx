@@ -35,7 +35,11 @@ export default function ChinaManufacturerTipsContent() {
         A factory that can genuinely produce a custom style at low volume will tell you the real number
         upfront: ours is <strong>50 pieces</strong> for blank or logo work (mixed sizes and colors), and{" "}
         <strong>100 pieces per style</strong> for full custom cut &amp; sew. If a supplier won&apos;t give you a straight number in the first message, that&apos;s
-        your answer.
+        your answer. Headwear sits at the bottom of that range:{" "}
+        <Link href="/custom-caps-manufacturer" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">
+          custom cap manufacturing
+        </Link>{" "}
+        starts at 100 pieces per style and colour, and adult and kids sizes can be mixed inside that 100.
       </P>
 
       <H2>2. Verify certifications instead of trusting a badge</H2>
@@ -111,7 +115,12 @@ export default function ChinaManufacturerTipsContent() {
         <Link href="/custom-hoodie-manufacturer" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">
           custom hoodie manufacturing
         </Link>{" "}
-        line carry different bulk windows because the washing and finishing steps are not the same.
+        line carry different bulk windows because the washing and finishing steps are not the same. Headwear
+        is shorter again: our{" "}
+        <Link href="/custom-caps-manufacturer" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">
+          cap and hat production
+        </Link>{" "}
+        runs 21–30 days after sample approval on most embroidered orders.
       </P>
 
       <InlineCTA>Tell us your product category and target quantity — we&apos;ll give you an exact timeline.</InlineCTA>
@@ -187,6 +196,14 @@ export default function ChinaManufacturerTipsContent() {
         Sample fees are standard and reasonable — it&apos;s a bulk-order deposit before you&apos;ve seen a
         sample that should raise questions.
       </P>
+
+      <aside aria-label="Related manufacturing resources" className="mt-10 border-t border-white/10 pt-6">
+        <h2 className="font-syne font-bold text-white text-lg mb-3">Continue planning your production</h2>
+        <ul className="space-y-3 text-sm">
+          <li><Link href="/custom-caps-manufacturer" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">Custom cap manufacturing: blocks, decoration and lead times</Link></li>
+          <li><Link href="/products" className="text-violet-400 hover:text-violet-300 underline underline-offset-2">Browse the ready-to-customize product catalogue</Link></li>
+        </ul>
+      </aside>
 
       <div className="mt-12 p-8 rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-600/10 border border-violet-500/20 text-center">
         <h3 className="font-syne font-bold text-white text-xl mb-3">Ready to run this checklist against a real quote?</h3>
