@@ -279,12 +279,12 @@ export default function CategoryLanding({
         </Link>
       </section>
 
-      {/* Two programs */}
+      {/* Ordering programs */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
         <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
-          Two Ways to Order
+          {config.programs.length === 3 ? "Three Ways to Order" : "Two Ways to Order"}
         </h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className={`mt-8 grid gap-4 ${config.programs.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {config.programs.map((program) => (
             <div key={program.title} className="flex flex-col rounded-2xl border border-white/[0.07] bg-[#111111] p-7">
               <h3 className="text-lg font-semibold text-[#f5f5f5]">{program.title}</h3>

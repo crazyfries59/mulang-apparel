@@ -8,7 +8,10 @@ export const revalidate = 600;
 const PAGE_PATH = "/t-shirt-manufacturer";
 const TITLE = "T-Shirt Manufacturer in China | Custom & Blank Tees";
 const DESCRIPTION =
-  "Custom and blank t-shirt manufacturing from 50 pcs. 145–425 gsm cotton, screen print, DTG, embroidery and garment dye. FOB Guangzhou.";
+  "Custom T-shirt manufacturing for clothing brands. Develop heavyweight tees to your own fit, add a logo to stock styles, or order blanks.";
+const CUT_AND_SEW_MINIMUM = "100 pcs per style and color";
+const LOGO_BULK_LEAD_TIME = "12–18 days";
+const CUT_AND_SEW_BULK_LEAD_TIME = "24–30 days";
 
 /** Six real styles from the published catalogue — no hard-coded copy, so a rename cannot break the page. */
 const FEATURED = [
@@ -31,8 +34,8 @@ const config: LandingConfig = {
   specs: [
     { label: "Styles in line", value: "106" },
     { label: "Cotton weight", value: "145–425 gsm" },
-    { label: "Minimum order", value: "50 pcs" },
-    { label: "Bulk lead time", value: "21–30 days" },
+    { label: "Cut & sew minimum", value: CUT_AND_SEW_MINIMUM },
+    { label: "Cut & sew bulk lead time", value: CUT_AND_SEW_BULK_LEAD_TIME },
   ],
   intro: {
     title: "What a T-Shirt Manufacturer Should Do For You",
@@ -100,24 +103,30 @@ const config: LandingConfig = {
   },
   programs: [
     {
-      title: "Custom program",
-      body: "You supply a tech pack, sketch or reference sample. We handle pattern making, grading, fabric sourcing, sampling revision and bulk. Best when the fit is yours and the print is part of the design.",
+      title: "Custom cut & sew",
+      body: "Develop a T-shirt to your own fit and specifications from 100 pieces per style and color. Send a tech pack, sketch or reference sample and we can handle pattern making, grading, fabric sourcing and sampling.",
       href: "/solutions",
       cta: "See cut & sew",
     },
     {
+      title: "Logo customization",
+      body: "Add your logo to a stock T-shirt from 50 pieces.",
+      href: "/contact",
+      cta: "Request a logo quote",
+    },
+    {
       title: "Blank wholesale",
-      body: "You take our stock tees undecorated and decorate them yourself or through your printer. Same fabric lot, same size grading, mixed sizes and colours in one order. Best when speed matters more than a proprietary fit.",
+      body: "Order stock T-shirts from 50 pieces and mix styles, colors, and sizes.",
       href: "/products?cat=t-shirts",
       cta: "View blank styles",
     },
   ],
   logisticsTitle: "MOQ, Sampling and Lead Time",
   logistics: [
-    { label: "Minimum order", value: "50 pieces per style and colour. Mixed sizes within a style are fine." },
+    { label: "Minimum order", value: "Blank wholesale and logo customization start at 50 pieces. Custom cut & sew starts at 100 pieces per style and color." },
     { label: "Size range", value: "S to 4XL depending on the style. Grading is included, not charged per size." },
-    { label: "Sampling", value: "We build a sample from your tech pack or from a stock style, and bulk does not start until you approve it in writing." },
-    { label: "Bulk lead time", value: "21–30 days for t-shirts after sample approval. Fabric that has to be specially knitted or dyed adds time." },
+    { label: "Sampling", value: "Stock samples usually take 3 days, logo customization samples 5–8 days, and cut & sew samples 8–15 days after we confirm the details. Bulk production begins after sample approval." },
+    { label: "Bulk lead time", value: `Logo customization usually takes ${LOGO_BULK_LEAD_TIME}. Custom cut & sew takes ${CUT_AND_SEW_BULK_LEAD_TIME}, depending on design and quantity. Confirm timing for special fabric or dyeing when requesting a quote.` },
     {
       label: "Labels & packing",
       value: "Woven labels, printed neck labels, hang tags, care labels and polybags, all handled in-house.",
@@ -135,8 +144,8 @@ const config: LandingConfig = {
   faqHeading: "T-Shirt Manufacturing FAQ",
   faqs: [
     {
-      q: "What is your minimum order for custom t-shirts?",
-      a: "50 pieces per style and colour. You can mix sizes inside that 50, and you can mix colours if each colourway still reaches 50.",
+      q: "What is the minimum order for custom T-shirts?",
+      a: "Adding a logo to a stock T-shirt starts at 50 pieces. Custom cut & sew starts at 100 pieces per style and color. For quotes with several styles or colorways, send us the quantities for each one.",
     },
     {
       q: "Can you make t-shirts from my tech pack?",
@@ -144,15 +153,15 @@ const config: LandingConfig = {
     },
     {
       q: "Do you supply blank t-shirts as well as decorated ones?",
-      a: "Both. Blank wholesale ships undecorated for your own printer; the custom programme includes decoration before packing.",
+      a: "Yes. You can buy blank stock T-shirts, add your logo to a stock style, or develop a new T-shirt through cut & sew.",
     },
     {
       q: "What is the heaviest cotton you produce?",
       a: "425 gsm is the top of our stock line — 16s and 20s cotton, drop shoulder, boxy body. Heavier than that is possible on request, but it stops behaving like a t-shirt.",
     },
     {
-      q: "How long does bulk production take?",
-      a: "21–30 days for t-shirts after you approve the sample. That excludes fabric that has to be specially knitted or dyed.",
+      q: "How long do sampling and bulk production take?",
+      a: `Stock samples usually take 3 days. Logo customization usually takes 5–8 days for sampling and ${LOGO_BULK_LEAD_TIME} for bulk production. For cut & sew, sampling usually takes 8–15 days after we confirm the details, and bulk production takes ${CUT_AND_SEW_BULK_LEAD_TIME} depending on the design and quantity. Confirm your production schedule when requesting a quote.`,
     },
     {
       q: "Can you match a Pantone colour?",
