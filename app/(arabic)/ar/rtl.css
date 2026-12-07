@@ -1,5 +1,5 @@
 .arabic-site {
-  --font-body: "Geeza Pro", Tahoma, Arial, sans-serif;
+  --font-body: Tahoma, Arial, "Geeza Pro", sans-serif;
   --font-display: var(--font-body);
   font-family: var(--font-body);
 }
@@ -16,4 +16,14 @@
 
 .arabic-site :is(.heading-xl, .heading-lg) {
   line-height: 1.25;
+}
+
+.arabic-hero-title {
+  font-size: clamp(2rem, 3.8vw, 3.75rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.arabic-site #minimum-order-quantity h2 {
+  font-family: inherit;
 }

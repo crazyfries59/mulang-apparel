@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import CategoryLanding, { type LandingConfig } from "@/components/CategoryLanding";
+import { APPAREL_ORDER_TERMS as terms } from "@/lib/content/apparel-order-terms";
 import { getPublicProducts } from "@/lib/content/products";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
 import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 600;
@@ -9,9 +11,9 @@ const PAGE_PATH = "/t-shirt-manufacturer";
 const TITLE = "T-Shirt Manufacturer in China | Custom & Blank Tees";
 const DESCRIPTION =
   "Custom T-shirt manufacturing for clothing brands. Develop heavyweight tees to your own fit, add a logo to stock styles, or order blanks.";
-const CUT_AND_SEW_MINIMUM = "100 pcs per style and color";
-const LOGO_BULK_LEAD_TIME = "12–18 days";
-const CUT_AND_SEW_BULK_LEAD_TIME = "24–30 days";
+const CUT_AND_SEW_MINIMUM = `${terms.cutAndSew.minimum} pcs per style and color`;
+const LOGO_BULK_LEAD_TIME = `${terms.logo.bulkDays} days`;
+const CUT_AND_SEW_BULK_LEAD_TIME = `${terms.cutAndSew.bulkDays} days`;
 
 /** Six real styles from the published catalogue — no hard-coded copy, so a rename cannot break the page. */
 const FEATURED = [
@@ -192,7 +194,7 @@ const config: LandingConfig = {
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
-  alternates: { canonical: PAGE_PATH },
+  alternates: pilotAlternates(PAGE_PATH, "en"),
   openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE_URL}${PAGE_PATH}` },
 };
 
