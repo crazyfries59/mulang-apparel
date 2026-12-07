@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { POSTS, postDateIso } from "./blog/posts";
 import { SITE_URL } from "@/lib/site";
 import { getCmsPosts } from "@/lib/content";
+import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
 
 const STATIC_ROUTES = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
@@ -70,5 +71,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  return [...staticEntries, ...headwearEntries, ...blogEntries];
+  const arabicEntries: MetadataRoute.Sitemap = Object.values(ARABIC_PATHS).map((path) => ({
+    url: `${SITE_URL}${path}`,
+  }));
+
+  return [...staticEntries, ...arabicEntries, ...headwearEntries, ...blogEntries];
 }

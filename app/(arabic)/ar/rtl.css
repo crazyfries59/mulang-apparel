@@ -1,0 +1,19 @@
+.arabic-site {
+  --font-body: "Geeza Pro", Tahoma, Arial, sans-serif;
+  --font-display: var(--font-body);
+  font-family: var(--font-body);
+}
+
+.arabic-site .container {
+  width: min(100%, 1200px);
+  max-width: 1200px;
+  padding-inline: clamp(20px, 4vw, 48px);
+}
+
+.arabic-site :is(.heading-xl, .heading-lg, .label, .btn-gradient, .btn-ghost) {
+  letter-spacing: normal;
+}
+
+.arabic-site :is(.heading-xl, .heading-lg) {
+  line-height: 1.25;
+}
