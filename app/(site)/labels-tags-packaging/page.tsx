@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PACKAGING_ORDER_TERMS as terms } from "@/lib/content/apparel-order-terms";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
 import { Check, FileText, Palette, PackageCheck, Scissors, Tag, Package, type LucideIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { ServiceHero, ServiceCTA, ServiceFAQ, ServiceStructuredData } from "@/components/services/ServicePage";
@@ -17,7 +19,7 @@ const SHARE_IMAGE = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/labels-tags-packaging" },
+  alternates: pilotAlternates("/labels-tags-packaging", "en"),
   openGraph: { title: `${TITLE} | Mulang Apparel`, description: DESCRIPTION, url: "/labels-tags-packaging", type: "website", images: [SHARE_IMAGE] },
   twitter: { title: `${TITLE} | Mulang Apparel`, description: DESCRIPTION, images: [SHARE_IMAGE] },
 };
@@ -51,9 +53,9 @@ const GROUPS: {
         description: "A woven main label brings your brand name into the garment itself. Consider how the design reads at its finished size and how the label sits against the fabric.",
         details: ["Logo, lettering and colors", "Finished dimensions and fold", "Neck, seam or hem placement"],
         ordering: [
-          { label: "Minimum order for custom main labels", value: "1,000 pieces" },
-          { label: "Black and white", value: "USD 0.10 each" },
-          { label: "Color", value: "USD 0.15 each" },
+          { label: "Minimum order for custom main labels", value: `${terms.mainLabel.minimum} pieces` },
+          { label: "Black and white", value: `USD ${terms.mainLabel.blackAndWhiteUsd} each` },
+          { label: "Color", value: `USD ${terms.mainLabel.colorUsd} each` },
         ],
       },
       { id: "printed-labels", kind: "printed", title: "Printed & Heat-Transfer Labels", description: "Printed labels and neck transfers offer another way to carry your branding. The garment fabric, artwork and placement help determine a suitable application.", details: ["Print-ready logo and colors", "Label or direct neck transfer", "Position and finished print size"] },
@@ -65,7 +67,7 @@ const GROUPS: {
         details: ["Size range and label position", "Confirmed composition and care text", "Destination-market requirements"],
         ordering: [
           { label: "Paper care labels", value: "Included at no extra charge" },
-          { label: "Care labels in other materials", value: "USD 30 for 300 pieces" },
+          { label: "Care labels in other materials", value: `USD ${terms.careLabel.otherMaterialUsd} for ${terms.careLabel.quantity} pieces` },
         ],
       },
       {
@@ -74,7 +76,7 @@ const GROUPS: {
         title: "Custom Hang Tags",
         description: "Introduce your collection before the garment is worn. Coordinate the hang tag with your labels, packaging and brand artwork for a considered first impression.",
         details: ["Shape, dimensions and artwork", "Front and back information", "Attachment and placement"],
-        ordering: [{ label: "Custom hang tags", value: "USD 100 for 1,000 pieces" }],
+        ordering: [{ label: "Custom hang tags", value: `USD ${terms.hangTag.usd} for ${terms.hangTag.quantity} pieces` }],
       },
     ],
   },
@@ -97,7 +99,7 @@ const GROUPS: {
         title: "Branded Garment Bags",
         description: "Individual garment bags can keep your collection organized and carry your brand identity. Plan the bag around the folded product and the information you need to display.",
         details: ["Bag dimensions and closure", "Logo layout and print colors", "Size or product identification"],
-        ordering: [{ label: "Custom polybags", value: "USD 150 for 1,000 pieces" }],
+        ordering: [{ label: "Custom polybags", value: `USD ${terms.polybag.usd} for ${terms.polybag.quantity} pieces` }],
       },
       { id: "tissue-paper", kind: "tissue", title: "Tissue Paper & Wrapping", description: "Use tissue as a finishing layer around your garments. Coordinate the color and artwork with the rest of your packaging, and explain how you want each piece wrapped.", details: ["Plain or branded artwork", "Sheet size and color direction", "Wrapping and packing reference"] },
       { id: "retail-boxes", kind: "box", title: "Retail & Gift Boxes", description: "A branded box brings the garment and its presentation together. Share the folded product dimensions, contents and intended use so the packaging can be discussed as part of your order.", details: ["Box dimensions and structure", "Exterior and interior artwork", "Contents and packing arrangement"] },

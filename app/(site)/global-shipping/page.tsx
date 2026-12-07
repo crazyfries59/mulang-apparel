@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pilotAlternates } from "@/lib/i18n/pilot-routes";
 import { Box, Check, ClipboardList, MapPin, PackageCheck, Plane, Scale, Ship, Truck } from "lucide-react";
 import { ServiceCTA, ServiceFAQ, ServiceHero, ServiceStructuredData } from "@/components/services/ServicePage";
 
@@ -9,7 +10,7 @@ const DESCRIPTION = "Plan shipping for custom apparel from Guangzhou, China. Com
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: "/global-shipping" },
+  alternates: pilotAlternates("/global-shipping", "en"),
   openGraph: {
     title: `${TITLE} | Mulang Apparel`,
     description: DESCRIPTION,

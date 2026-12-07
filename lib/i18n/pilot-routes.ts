@@ -2,6 +2,9 @@ export const ARABIC_PATHS = {
   "/": "/ar",
   "/custom-streetwear-manufacturer": "/ar/custom-streetwear-manufacturer",
   "/custom-hoodie-manufacturer": "/ar/custom-hoodie-manufacturer",
+  "/t-shirt-manufacturer": "/ar/t-shirt-manufacturer",
+  "/labels-tags-packaging": "/ar/labels-tags-packaging",
+  "/global-shipping": "/ar/global-shipping",
   "/contact": "/ar/contact",
 } as const;
 

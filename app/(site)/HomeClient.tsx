@@ -5,6 +5,8 @@ import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion"
 import Link from "next/link";
 import Image from "next/image";
 import AnimatedSection from "@/components/AnimatedSection";
+import OrderOptions from "@/components/OrderOptions";
+import { APPAREL_ORDER_TERMS as terms } from "@/lib/content/apparel-order-terms";
 import type { Category } from "./products/data";
 import { landingForCategory } from "@/lib/seo/category-landing";
 import {
@@ -19,11 +21,11 @@ const ORDER_OPTIONS = [
     title: "1. Blank Wholesale",
     audience: "For Wholesalers",
     description: "Order ready-made clothing from our product collection.",
-    quantity: "50 pieces",
+    quantity: `${terms.blank.minimum} pieces`,
     details: "Mix styles, colors and sizes.",
     facts: [
-      { label: "Sample time", value: "3 days" },
-      { label: "Sample fee", value: "USD 20–25 per piece" },
+      { label: "Sample time", value: `${terms.blank.sampleDays} days` },
+      { label: "Sample fee", value: `USD ${terms.blank.sampleUsd} per piece` },
       { label: "Bulk price", value: "As shown on the product page. Share your address for a shipping quote." },
     ],
     href: "/products",
@@ -33,12 +35,12 @@ const ORDER_OPTIONS = [
     title: "2. Logo Customize",
     audience: "For Brand Starters",
     description: "Add your logo to our blank clothing with printing, embroidery or your private label.",
-    quantity: "50 pieces",
+    quantity: `${terms.logo.minimum} pieces`,
     details: "Mix styles, colors and sizes.",
     facts: [
-      { label: "Sample time", value: "5–8 days, depending on the final design" },
-      { label: "Bulk order time", value: "12–18 days" },
-      { label: "Sample fee", value: "USD 50 per piece" },
+      { label: "Sample time", value: `${terms.logo.sampleDays} days, depending on the final design` },
+      { label: "Bulk order time", value: `${terms.logo.bulkDays} days` },
+      { label: "Sample fee", value: `USD ${terms.logo.sampleUsd} per piece` },
       { label: "Bulk price", value: "Choose a blank design and send your logo for a quote. Share your address for a shipping quote." },
     ],
     href: "/contact",
@@ -48,12 +50,12 @@ const ORDER_OPTIONS = [
     title: "3. Cut & Sew Customize",
     audience: "For Fashion Brands",
     description: "Create your own clothing designs from a sketch.",
-    quantity: "100 pieces",
-    details: "Per style, per color (4 sizes).",
+    quantity: `${terms.cutAndSew.minimum} pieces`,
+    details: `Per style, per color (${terms.cutAndSew.sizes} sizes).`,
     facts: [
-      { label: "Sample time", value: "8–15 days after confirming all details" },
-      { label: "Sample fee", value: "USD 50 per piece, depending on the design; printing and embroidery may cost extra" },
-      { label: "Bulk order time", value: "24–30 days, depending on the design and order quantity" },
+      { label: "Sample time", value: `${terms.cutAndSew.sampleDays} days after confirming all details` },
+      { label: "Sample fee", value: `USD ${terms.cutAndSew.sampleUsd} per piece, depending on the design; printing and embroidery may cost extra` },
+      { label: "Bulk order time", value: `${terms.cutAndSew.bulkDays} days, depending on the design and order quantity` },
       { label: "Bulk price", value: "Quoted after confirming the quantity, design and fabric." },
     ],
     href: "/contact",
@@ -193,31 +195,15 @@ export default function HomeClient({ categories }: { categories: Category[] }) {
       </section>
 
       {/* Order options and minimums, immediately after the hero. */}
-      <section id="minimum-order-quantity" aria-label="Clothing order options and minimums" className="bg-[#09090c] px-4 py-8 md:px-6 md:py-10">
-        <div className="mx-auto w-full max-w-[1200px] lg:w-[84%]">
-          <div role="region" aria-label="Clothing order options" tabIndex={0} className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-300">
-          <div className="grid min-w-[570px] grid-cols-3 gap-3 sm:gap-5">
-            {ORDER_OPTIONS.map(({ title, audience, description, quantity, details, facts, href, action }) => (
-              <article key={title} className="flex h-full flex-col border border-white/10 bg-[#19161e] px-3 py-8 text-white sm:px-5 lg:px-8 lg:py-12">
-                <div className="text-center">
-                  <h2 className="font-sans text-lg font-bold leading-tight sm:text-xl lg:text-2xl">{title}</h2>
-                  <p className="mt-3 text-base text-violet-300">{audience}</p>
-                </div>
-                <p className="mt-10 text-base leading-relaxed">{description}</p>
-                <div className="mt-7 space-y-5 text-base leading-relaxed">
-                  <p><strong>MOQ:</strong> {quantity}. {details}</p>
-                  {facts.map(({ label, value }) => <p key={label}><strong>{label}:</strong> {value}</p>)}
-                </div>
-                <Link href={href} className="mt-8 self-start font-semibold text-violet-300 underline underline-offset-4 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violet-300">
-                  {action}
-                </Link>
-              </article>
-            ))}
-          </div>
-          </div>
-          <p className="mt-3 text-sm text-white/60 min-[602px]:hidden">Swipe sideways to view all three options.</p>
-        </div>
-      </section>
+      <OrderOptions
+        options={ORDER_OPTIONS}
+        labels={{
+          section: "Clothing order options and minimums",
+          options: "Clothing order options",
+          quantity: "MOQ",
+          swipeHint: "Swipe sideways to view all three options.",
+        }}
+      />
 
       {/* ══════════════════════════════════════
           §3  WHY CHOOSE MULANG
