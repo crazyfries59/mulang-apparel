@@ -142,4 +142,23 @@ export const ACCOUNTS: Account[] = [
       { label: "Bank address", value: "87 AJOSE ADEOGUN STREET, ZENITH HEIGHTS, VICTORIA ISLAND, Nigeria" },
     ],
   },
+  {
+    flag: "🇦🇪",
+    region: "UAE Local Bank Account",
+    bank: "Zand Bank P.J.S.C.",
+    currency: "AED",
+    method: "UAE FTS payment for goods",
+    anchor: "uae",
+    fields: [
+      { label: "Account name", value: "Shantou Mulang Department Store" },
+      { label: "IBAN", value: "AE630961002432142828302" },
+      { label: "Bank name", value: "Zand Bank P.J.S.C." },
+      { label: "SWIFT / BIC code", value: "ZANDAEAAXXX" },
+      { label: "Bank address", value: "Emaar Square, Building 6, Level 1, P.O. Box 62593, Dubai, UAE" },
+      { label: "Country / Region", value: "United Arab Emirates" },
+      { label: "Account type", value: "Business Account" },
+      { label: "Amount to pay", value: "Use the AED amount agreed for your invoice or contract." },
+    ],
+    remarks: "Include [Buyer Name] [Invoice/Contract Number] [Product] in the payment memo.",
+  },
 ];
