@@ -138,7 +138,9 @@ export default function ContactPage({ initialProduct }: {
                   </div>
                   <h2 className="font-syne font-black text-2xl text-white mb-3">Message Received!</h2>
                   <p className="text-white/45 text-sm leading-relaxed max-w-xs mb-8">
-                    Thank you for reaching out. We&apos;ll review your inquiry and reply with a detailed quote.
+                    Thank you for reaching out. We reply within one business day with a quote that states the FOB price,
+                    the lead time and the shipping terms. If your launch date is tight, send it again on WhatsApp and we
+                    will check the production calendar first.
                   </p>
                   <button onClick={() => setSubmitted(false)} className="btn-ghost">
                     Send Another Message
@@ -154,6 +156,15 @@ export default function ContactPage({ initialProduct }: {
                   )}
                   <div className="pb-2 border-b border-white/6">
                     <p className="label">Request A Quote</p>
+                  </div>
+
+                  {/* Who we are set up for — stated before the fields so the wrong
+                      brief does not get written. Filters market at the source. */}
+                  <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+                    <p className="text-white/60 text-xs leading-relaxed">
+                      We produce for brands selling in the <strong className="text-white/85">United States, UK, Europe, Canada and Australia</strong>.
+                      Three details get you a usable quote: target market, quantity per style, and your launch or restock date.
+                    </p>
                   </div>
 
                   {/* Row 1 */}

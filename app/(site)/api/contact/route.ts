@@ -37,6 +37,25 @@ async function saveInquiry(data: ContactData) {
 const escapeHtml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/* The site is built for the US, UK, EU, Canada and Australia - that is where the
+   import guides, sizing, duty terms and case work point. Inquiries from elsewhere
+   are still answered; they are just tagged so they do not sit in the same queue
+   as the markets being built for. Country values are the display names produced
+   by the picker, so match on those. */
+const PRIORITY_MARKETS = new Set(
+  [
+    "United States", "United Kingdom", "Canada", "Australia",
+    "Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark",
+    "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Ireland",
+    "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Poland",
+    "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden",
+  ].map((name) => name.toLowerCase()),
+);
+
+function marketTier(country: string): "Priority market" | "Other market" {
+  return PRIORITY_MARKETS.has(country.trim().toLowerCase()) ? "Priority market" : "Other market";
+}
+
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
@@ -66,6 +85,7 @@ export async function POST(req: NextRequest) {
     ["Email", email],
     ["WhatsApp", whatsapp || "—"],
     ["Country", country || "—"],
+    ["Market", marketTier(country)],
     ["Product Type", productType || "—"],
     ["Quantity", quantity || "—"],
   ];
@@ -93,7 +113,7 @@ export async function POST(req: NextRequest) {
       from: `Mulang Apparel Inquiries <${gmailUser}>`,
       to: TO_EMAIL,
       replyTo: email,
-      subject: `New inquiry from ${name}${company ? ` (${company})` : ""}`,
+      subject: `[${marketTier(country)}] New inquiry from ${name}${company ? ` (${company})` : ""}`,
       html,
     });
   } catch (err) {
