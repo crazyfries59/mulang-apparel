@@ -27,6 +27,7 @@ const LINKS = {
     { label: "Custom Printing",    href: "/services" },
     { label: "Brand Packaging",    href: "/labels-tags-packaging" },
     { label: "Global Shipping",    href: "/global-shipping" },
+    { label: "Import Guides",      href: "/import-apparel-from-china" },
   ],
 };
 

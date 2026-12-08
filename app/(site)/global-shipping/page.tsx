@@ -143,6 +143,31 @@ export default function GlobalShippingPage() {
         </div>
       </section>
 
+      <section aria-labelledby="import-guides" className="px-6 py-20 md:py-24">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="mb-10 grid gap-6 md:grid-cols-2 md:items-end md:gap-16">
+            <div><p className="mb-4 text-sm uppercase tracking-[0.18em] text-violet-300">Before You Book Freight</p><h2 id="import-guides" className="font-syne text-3xl font-bold text-white md:text-5xl">Import Rules by<br />Destination Market</h2></div>
+            <p className="text-base leading-relaxed text-zinc-300">Freight is only one line of a landed cost. Entry type, duty base, importer registration and labelling differ by country, and they decide whether the carton clears or sits. These guides set out each market in the order that blocks a shipment.</p>
+          </div>
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              { label: "United States", href: "/import-apparel-from-china/usa", note: "Bond, Section 301, UFLPA" },
+              { label: "United Kingdom", href: "/import-apparel-from-china/uk", note: "EORI, CDS, import VAT" },
+              { label: "European Union", href: "/import-apparel-from-china/eu", note: "TARIC, GPSR, REACH" },
+              { label: "Canada", href: "/import-apparel-from-china/canada", note: "CARM, tariff item, Quebec" },
+              { label: "Australia", href: "/import-apparel-from-china/australia", note: "ChAFTA, GST, biosecurity" },
+            ].map(({ label, href, note }) => (
+              <a key={href} href={href} className="group bg-[#101014] p-6 transition-colors hover:bg-[#15151a]">
+                <p className="font-syne text-lg font-bold text-white">{label}</p>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{note}</p>
+                <span className="mt-4 inline-block text-sm text-violet-300 group-hover:text-white">Read the guide →</span>
+              </a>
+            ))}
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-zinc-400">Start with <a href="/import-apparel-from-china" className="text-violet-300 underline underline-offset-4 hover:text-white">what decides your landed cost</a>, or send us your destination and we will quote with the duty assumption stated and dated.</p>
+        </div>
+      </section>
+
       <section aria-labelledby="freight-quote" className="px-6 py-20 md:py-24">
         <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
           <div>

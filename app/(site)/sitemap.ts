@@ -3,6 +3,7 @@ import { POSTS, postDateIso } from "./blog/posts";
 import { SITE_URL } from "@/lib/site";
 import { getCmsPosts } from "@/lib/content";
 import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
+import { IMPORT_MARKETS } from "@/lib/content/import-guides";
 
 const STATIC_ROUTES = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
@@ -14,6 +15,7 @@ const STATIC_ROUTES = [
   { path: "/about", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/services", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/global-shipping", priority: 0.6, changeFrequency: "monthly" as const },
+  { path: "/import-apparel-from-china", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/labels-tags-packaging", priority: 0.6, changeFrequency: "monthly" as const },
   { path: "/solutions", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/fabrics", priority: 0.7, changeFrequency: "monthly" as const },
@@ -75,5 +77,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${SITE_URL}${path}`,
   }));
 
-  return [...staticEntries, ...arabicEntries, ...headwearEntries, ...blogEntries];
+  /* The import guides are the only pages on the site written for a specific
+     destination market: duty base, importer registration, labelling and clearance
+     differ per country, so each one answers a query only that country's buyers
+     type. They are listed individually because they are the pages meant to carry
+     the US / UK / EU / CA / AU traffic. */
+  const importEntries: MetadataRoute.Sitemap = IMPORT_MARKETS.map((market) => ({
+    url: `${SITE_URL}/import-apparel-from-china/${market.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.8,
+  }));
+
+  return [...staticEntries, ...importEntries, ...arabicEntries, ...headwearEntries, ...blogEntries];
 }
