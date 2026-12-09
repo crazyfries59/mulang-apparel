@@ -4,6 +4,7 @@ import { getPublicProducts } from "@/lib/content/products";
 import { normalize, toBrowseProduct, oversizedFirst, type BrowseProduct } from "@/lib/products/specs";
 import ProductCard from "@/components/ProductCard";
 import { alternatesFor } from "@/lib/i18n/locales";
+import { SHELF_SLUGS, shelfCopy, shelfPath } from "@/lib/i18n/shelf-copy";
 
 /**
  * The German catalogue index.
@@ -120,6 +121,21 @@ export default async function GermanProductsPage({
           <Link href="/de/contact" className="ml-auto text-violet-400 hover:text-violet-300 font-medium">
             Angebot anfragen
           </Link>
+        </div>
+
+        {/* The three shelves with a page of their own. Without this rail the
+            only link into them is the language switcher, and a page reachable
+            from one place is a page Google reads once. */}
+        <div className="flex flex-wrap items-center gap-2 mb-8">
+          {SHELF_SLUGS.map((shelf) => (
+            <Link
+              key={shelf}
+              href={shelfPath("de", shelf)}
+              className="inline-flex items-center rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/65 transition-colors hover:border-white/30 hover:text-white"
+            >
+              {shelfCopy("de").shelves[shelf].label}
+            </Link>
+          ))}
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">

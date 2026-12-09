@@ -4,6 +4,7 @@ import { getPublicProducts } from "@/lib/content/products";
 import { toBrowseProduct, oversizedFirst } from "@/lib/products/specs";
 import ProductCard from "@/components/ProductCard";
 import { alternatesFor } from "@/lib/i18n/locales";
+import { SHELF_SLUGS, shelfCopy, shelfPath } from "@/lib/i18n/shelf-copy";
 
 /**
  * The Arabic catalogue index.
@@ -70,6 +71,19 @@ export default async function ArabicProductsPage() {
           <Link href="/ar/contact" className="ms-auto text-violet-400 hover:text-violet-300 font-medium">
             اطلب عرض سعر
           </Link>
+        </div>
+
+        {/* The three shelves with a page of their own; see the German index. */}
+        <div className="flex flex-wrap items-center gap-2 mb-8">
+          {SHELF_SLUGS.map((shelf) => (
+            <Link
+              key={shelf}
+              href={shelfPath("ar", shelf)}
+              className="inline-flex items-center rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/65 transition-colors hover:border-white/30 hover:text-white"
+            >
+              {shelfCopy("ar").shelves[shelf].label}
+            </Link>
+          ))}
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">

@@ -9,10 +9,10 @@ import { isLandingPath, localesForLanding } from "./landing-pages";
  * than from a wish list:
  *
  *   German  app/(german)/de  → home, /products, /contact, five landings,
- *                              every product detail page
+ *                              the three category shelves, every product detail
  *   Arabic  app/(arabic)/ar  → home, /products, /contact, three landings,
  *                              /labels-tags-packaging, /global-shipping,
- *                              every product detail page
+ *                              the three category shelves, every product detail
  *
  * Adding French or Spanish later means adding one function that mirrors its
  * new route group; nothing in the UI has to change.
@@ -40,10 +40,11 @@ function normalise(pathname: string): string {
   return path.replace(/\/+$/, "") || "/";
 }
 
-/* The category shelves that live under /products as their own routes, plus the
-   paginated copies of them. They look exactly like a product path, which is why
-   /de/products/t-shirts was being offered and answered 404: German has no
-   archive pages, only the catalogue index. */
+/* The category shelves that live under /products as their own routes. They look
+   exactly like a product path, so a naive "is this a detail page" test treats
+   "t-shirts" as a style number. Both route groups now build the three shelves,
+   which is why the distinction only decides which path is offered, not whether
+   one is. */
 const PRODUCT_SHELVES = new Set(["t-shirts", "hoodies", "pants"]);
 
 const isProductShelf = (path: string) => {
@@ -54,15 +55,16 @@ const isProductShelf = (path: string) => {
 const isProductDetail = (path: string) =>
   /^\/products\/[^/]+$/.test(path) && !isProductShelf(path);
 
-/* Pagination and shelves have no translated twin. Sending the visitor to the
-   language's catalogue index beats hiding the switcher entirely: they asked for
-   the page in German, and the German catalogue is the closest real answer. */
+/* Paginated copies of a shelf have no translated twin (the German and Arabic
+   shelves list the whole category on one page), so those fall back to the
+   language's catalogue index. */
 const isProductBrowse = (path: string) => path.startsWith("/products/");
 
 export function germanHref(path: string): string | null {
   if (path === "/") return "/de";
   if (path === "/products" || path === "/contact") return `/de${path}`;
   if (isLandingPath(path) && localesForLanding(path).includes("de")) return `/de${path}`;
+  if (isProductShelf(path)) return `/de${path}`;
   /* The German detail route builds the whole catalogue, not only the released
      drip, so a product page always has a twin. */
   if (isProductDetail(path)) return `/de${path}`;
@@ -74,6 +76,7 @@ export function arabicHref(path: string): string | null {
   if (path === "/") return "/ar";
   if (path === "/products" || path === "/contact") return `/ar${path}`;
   if (isLandingPath(path) && localesForLanding(path).includes("ar")) return `/ar${path}`;
+  if (isProductShelf(path)) return `/ar${path}`;
   if (isProductDetail(path)) return `/ar${path}`;
   if (isProductBrowse(path)) return "/ar/products";
   /* Arabic keeps two translated pages that are not landings. */
