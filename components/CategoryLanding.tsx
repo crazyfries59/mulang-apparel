@@ -74,7 +74,9 @@ export type LandingUi = {
   threeWays: string;
   twoWays: string;
   stylePrefix: string;
-  moqFob: (moq: string, price: string) => string;
+  /** Called with whatever the record holds; `moq` is blank on the whole
+   *  catalogue today, so the label has to survive without it. */
+  moqFob: (moq: string | undefined, price: string) => string;
   requestQuote: string;
   seeSolutions: string;
   productAlt: (name: string) => string;
@@ -89,7 +91,7 @@ const EN_UI: LandingUi = {
   threeWays: "Three Ways to Order",
   twoWays: "Two Ways to Order",
   stylePrefix: "Style",
-  moqFob: (moq, price) => `MOQ ${moq} · FOB from ${price}`,
+  moqFob: (moq, price) => (moq ? `MOQ ${moq} · FOB from ${price}` : `FOB from ${price}`),
   requestQuote: "Request a quote",
   seeSolutions: "See manufacturing solutions",
   productAlt: (name) => `${name} — custom manufacturing by Mulang Apparel`,
@@ -402,7 +404,7 @@ export default function CategoryLanding({
                   {nameWithoutSku(product)}
                 </p>
                 <p className="mt-2 text-xs text-[#a1a1aa]">
-                  {t.moqFob(product.moq, product.price)}
+                  {t.moqFob(product.moq?.trim() || undefined, product.price)}
                 </p>
               </div>
             </Link>

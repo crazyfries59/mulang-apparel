@@ -19,7 +19,7 @@ const DE: LandingUi = {
   threeWays: "Drei Wege zur Bestellung",
   twoWays: "Zwei Wege zur Bestellung",
   stylePrefix: "Art.",
-  moqFob: (moq, price) => `ab ${moq} Stück · FOB ab ${price}`,
+  moqFob: (moq, price) => (moq ? `ab ${moq} Stück · FOB ab ${price}` : `FOB ab ${price}`),
   requestQuote: "Angebot anfragen",
   seeSolutions: "Fertigungswege ansehen",
   productAlt: (name) => `${name} — Auftragsfertigung von Mulang Apparel`,
