@@ -5,13 +5,13 @@ import { HOODIES_ARCHIVE as archive } from "@/lib/seo/category-archives";
 
 export const revalidate = 600;
 
-const shelf = async () => (await getPublicProducts()).filter((product) => product.cat === archive.slug);
-
 export async function generateMetadata(): Promise<Metadata> {
   return buildArchiveMetadata(archive, 1);
 }
 
 export default async function HoodiesArchivePage() {
-  const products = await shelf();
+  /* The archive needs the whole catalogue, not just this shelf: its category
+     rail shows a count for every shelf. */
+  const products = await getPublicProducts();
   return <ProductArchive archive={archive} products={products} page={1} />;
 }

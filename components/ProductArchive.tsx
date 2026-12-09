@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { nameWithoutSku, type Product } from "@/app/(site)/products/data";
 import { SITE_URL } from "@/lib/site";
+import CategorySidebar from "@/components/CategorySidebar";
 import {
   ARCHIVE_PAGE_SIZE,
   CATEGORY_ARCHIVES,
@@ -34,6 +35,9 @@ export function buildArchiveMetadata(archive: ArchiveConfig, page: number): Meta
  * reach the first HTML a crawler receives. These archives are static routes
  * with real <Link> cards and real pagination, which is what gives the largest
  * three shelves an indexable URL of their own.
+ *
+ * `products` is the whole published catalogue, not just this shelf: the
+ * category rail shows counts for every shelf, so it cannot be scoped down.
  */
 export default function ProductArchive({
   archive,
@@ -44,9 +48,10 @@ export default function ProductArchive({
   products: Product[];
   page: number;
 }) {
-  const totalPages = archivePageCount(products.length);
+  const shelf = products.filter((product) => product.cat === archive.slug);
+  const totalPages = archivePageCount(shelf.length);
   const start = (page - 1) * ARCHIVE_PAGE_SIZE;
-  const items = products.slice(start, start + ARCHIVE_PAGE_SIZE);
+  const items = shelf.slice(start, start + ARCHIVE_PAGE_SIZE);
   const siblings = CATEGORY_ARCHIVES.filter((entry) => entry.slug !== archive.slug);
 
   const jsonLd = [
@@ -114,10 +119,13 @@ export default function ProductArchive({
       </section>
 
       <section className="px-6 py-10 pb-24">
-        <div className="container mx-auto max-w-[1280px]">
+        <div className="container mx-auto flex max-w-[1280px] flex-col gap-8 lg:flex-row">
+          <CategorySidebar products={products} activeCat={archive.slug} />
+
+          <div className="min-w-0 flex-1">
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
             <p className="text-sm text-white/40">
-              <span className="font-semibold text-white">{products.length}</span> styles
+              <span className="font-semibold text-white">{shelf.length}</span> styles
               {totalPages > 1 && (
                 <span className="text-white/30">
                   {" "}
@@ -227,6 +235,7 @@ export default function ProductArchive({
                 ))}
               </ul>
             </div>
+          </div>
           </div>
         </div>
       </section>

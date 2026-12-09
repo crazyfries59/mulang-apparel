@@ -10,6 +10,7 @@ import { Search, ArrowRight, X } from "lucide-react";
 import { CATEGORIES, FILTER_FIELDS, nameWithoutSku, type FilterKey, type Product } from "./data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
 import { categoryHref, isArchiveSlug } from "@/lib/seo/category-href";
+import CategorySidebar from "@/components/CategorySidebar";
 
 const badgeColor = (b: string) =>
   b === "Best Seller" ? "bg-red-500" : b === "New" ? "bg-violet-500" : "bg-emerald-500";
@@ -115,16 +116,6 @@ export default function ProductsView({ products }: { products: Product[] }) {
     syncQueryInUrl(value);
   };
 
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const c of CATEGORIES) {
-      map[c.slug] = products.filter((product) => product.cat === c.slug || product.sub === c.slug).length;
-      for (const s of c.subs ?? []) {
-        map[s.slug] = products.filter((product) => product.cat === s.slug || product.sub === s.slug).length;
-      }
-    }
-    return map;
-  }, [products]);
 
   /* Multi-dimensional filters are client-side only (option A): they never
      touch the URL, so no new indexable paths, no canonical/sitemap changes. */
@@ -186,21 +177,6 @@ export default function ProductsView({ products }: { products: Product[] }) {
     setSelectedAttrs({});
   }, [activeCat]);
 
-  const catRow = (slug: string, label: string, n: number) => {
-    const active = activeCat === slug;
-    return (
-      <Link
-        key={slug}
-        href={catHref(slug)}
-        scroll={keepsScroll(slug) ? false : undefined}
-        className={`w-full flex items-center justify-between py-2 text-sm transition-colors
-          ${active ? "text-violet-400 font-semibold" : "text-white/55 hover:text-white"}`}
-      >
-        <span>{label}</span>
-        <span className={`text-xs ${active ? "text-violet-400/70" : "text-white/25"}`}>{n}</span>
-      </Link>
-    );
-  };
 
   return (
     <>
@@ -236,37 +212,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
         <div className="container max-w-[1280px] mx-auto flex flex-col lg:flex-row gap-8">
 
           {/* ── Sidebar (desktop) ── */}
-          <aside className="hidden lg:block w-56 flex-shrink-0">
-            <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
-              <p className="label mb-4">Categories</p>
-              {catRow("all", "All Products", products.length)}
-              <div className="h-px bg-white/8 my-2" />
-              {CATEGORIES.map(c => {
-                const subActive = c.subs?.some(s => s.slug === activeCat);
-                const open = activeCat === c.slug || subActive;
-                return (
-                  <div key={c.slug}>
-                    {catRow(c.slug, c.label, counts[c.slug] || 0)}
-                    {open && c.subs && (
-                      <div className="ml-3 pl-2 border-l border-white/10 mb-1">
-                        {c.subs.map(s => {
-                          const a = activeCat === s.slug;
-                          return (
-                            <Link key={s.slug} href={catHref(s.slug)} scroll={keepsScroll(s.slug) ? false : undefined}
-                              className={`flex items-center justify-between py-1.5 text-[0.8rem] transition-colors
-                                ${a ? "text-violet-400 font-semibold" : "text-white/40 hover:text-white/80"}`}>
-                              <span>{s.label}</span>
-                              <span className={`text-[0.65rem] ${a ? "text-violet-400/70" : "text-white/20"}`}>{counts[s.slug] || 0}</span>
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </aside>
+          <CategorySidebar products={products} activeCat={activeCat} />
 
           {/* ── Main ── */}
           <div className="flex-1 min-w-0">
