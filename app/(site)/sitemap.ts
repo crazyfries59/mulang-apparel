@@ -5,10 +5,18 @@ import { getCmsPosts } from "@/lib/content";
 import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
 import { IMPORT_MARKETS } from "@/lib/content/import-guides";
 import { CATEGORY_ARCHIVES } from "@/lib/seo/category-archives";
+import { releasedProducts } from "@/lib/seo/rollout";
+
+/* The only date that may appear as <lastmod>. It is the day this copy actually
+   changed, not the day the site was built. Google keeps using a site's lastmod
+   only while it stays accurate; a date that moves on every deploy teaches it to
+   ignore the whole file, which is worse than shipping no dates at all. Add a
+   page here only when its wording really changed. */
+const COPY_UPDATED = "2026-12-09";
 
 const STATIC_ROUTES = [
-  { path: "", priority: 1, changeFrequency: "weekly" as const },
-  { path: "/products", priority: 0.9, changeFrequency: "weekly" as const },
+  { path: "", priority: 1, changeFrequency: "weekly" as const, updated: COPY_UPDATED },
+  { path: "/products", priority: 0.9, changeFrequency: "weekly" as const, updated: COPY_UPDATED },
   { path: "/t-shirt-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/custom-hoodie-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/custom-streetwear-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
@@ -31,20 +39,30 @@ const STATIC_ROUTES = [
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map(({ path, priority, changeFrequency }) => ({
-    url: `${SITE_URL}${path}`,
-    changeFrequency,
-    priority,
+  const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
+    url: `${SITE_URL}${route.path}`,
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+    ...("updated" in route && route.updated ? { lastModified: route.updated } : {}),
   }));
 
-  /* The product pages are deliberately NOT listed here. They are template
-     pages (~400 words, same layout, differing only in SKU, photo and GSM), and
-     submitting all of them made Google mark 240 of 266 URLs as "Discovered -
-     currently not indexed": the crawl budget went to near-duplicates instead of
-     the pages that can rank. They stay crawlable and indexable through
-     /products, the category landings and the related-styles block, they are just
-     no longer queued ahead of the money pages. Re-add selected styles once the
-     domain has authority and the pages carry unique copy. */
+  /* Product detail pages are released on a schedule, ten a day, instead of all
+     at once. On 2026-11-16 266 URLs went up together and 240 came back
+     "Discovered — currently not indexed", because the crawl budget was spent on
+     a wall of template pages before any of them had earned a judgement. The
+     dates come from lib/seo/rollout-ledger.json and mean "published that day",
+     so they stay stable across rebuilds. */
+  const productEntries: MetadataRoute.Sitemap = releasedProducts().map(({ slug, lastModified }) => ({
+    url: `${SITE_URL}/products/${slug}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  /* The product pages used to be left out entirely. That protected the crawl
+     budget but capped what could ever be indexed, and the catalogue's own pages
+     are now the only thing on the site that competes with the reference site's
+     238 styles across five languages. They are back, on the drip above. */
 
   /* The five headwear pages are the exception: they are category pages behind a
      product URL, each with its own long-form copy in lib/content/cap-copy.ts and
@@ -96,6 +114,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      reached from the pagination links and would only dilute the queue. */
   const archiveEntries: MetadataRoute.Sitemap = CATEGORY_ARCHIVES.map((archive) => ({
     url: `${SITE_URL}${archive.path}`,
+    lastModified: COPY_UPDATED,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));
@@ -103,6 +122,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticEntries,
     ...archiveEntries,
+    ...productEntries,
     ...importEntries,
     ...arabicEntries,
     ...headwearEntries,
