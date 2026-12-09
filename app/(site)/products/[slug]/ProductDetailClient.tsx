@@ -9,7 +9,7 @@ import {
   Ruler, Droplets, Sun, Wind, Wand2, Tag, Printer, Sparkles, Scissors, Shirt,
   Layers,
 } from "lucide-react";
-import { catLabel, type Product } from "../data";
+import { catLabel, nameWithoutSku, type Product } from "../data";
 import { landingForCategory } from "@/lib/seo/category-landing";
 
 const badgeBg = (b: string) =>
@@ -90,6 +90,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
 }) {
   const [active, setActive] = useState(0);
 
+  const inquiryName = p.sku ? `${nameWithoutSku(p)} (${p.sku})` : p.name;
   const gallery = p.gallery?.length ? p.gallery : p.img ? [p.img] : [];
   const sizes = parseSizes(p.sizes);
   const intro = p.intro ?? {};
@@ -126,13 +127,11 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
 
         {/* title box */}
         <div className="border border-white/10 rounded-xl px-6 py-5 mb-8">
-          {/* The style number used to sit inside the h1, so every one of the 331
-              product pages opened with a number before the product name. It is a
-              reference code, not a keyword: keep it visible, take it out of the
-              heading so the h1 is the thing people actually searched for. */}
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-violet-400/80 mb-1.5">
-            Style {p.id}
-          </p>
+          {p.sku && (
+            <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-violet-400/80 mb-1.5">
+              Style {p.sku}
+            </p>
+          )}
           <h1 className="font-display-serif text-white text-[clamp(1.3rem,2.4vw,2rem)] leading-tight">
             {p.name}
           </h1>
@@ -177,7 +176,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
             <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/8">
               <div>
                 <p className="label mb-2">Introduction</p>
-                <p className="text-white/80 text-sm leading-relaxed">{p.id} {p.name}</p>
+                <p className="text-white/80 text-sm leading-relaxed">{p.name}</p>
                 <p className="text-white/35 text-xs mt-1">Price is for blank items only and does not include shipping.</p>
               </div>
               <p className="gradient-text font-display-serif text-3xl leading-none whitespace-nowrap">
@@ -224,7 +223,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
                 <Link href={`/contact?product=${encodeURIComponent(p.slug)}`} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white/8 border border-white/12 text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:bg-white/14 transition-colors">
                 <FileText size={14} /> Request Sample
               </Link>
-              <a href={`https://wa.me/8615986213212?text=${encodeURIComponent(`Hi! I'm interested in ${p.name} (${p.id}). Can you send more details?`)}`}
+              <a href={`https://wa.me/8615986213212?text=${encodeURIComponent(`Hi! I'm interested in ${inquiryName}. Can you send more details?`)}`}
                 target="_blank" rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#25D366] text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:opacity-90 transition-opacity">
                 <MessageCircle size={14} /> WhatsApp
@@ -250,7 +249,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         <SectionHeader icon={<Ruler size={16} />} title="Size Information" />
         <div className="grid md:grid-cols-2 gap-6 mb-6">
           <div className="rounded-2xl border border-white/10 bg-[#0e0e10] p-6 space-y-4">
-            <SpecLine k="SKU" v={p.id} />
+            {p.sku && <SpecLine k="SKU" v={p.sku} />}
             {hasValue(p.gsm) && <SpecLine k="Thickness" v={p.gsm} />}
             {hasValue(intro.Material || p.fabric) && <SpecLine k="Fabric" v={intro.Material || p.fabric} />}
             <div>

@@ -101,6 +101,7 @@ export type Product = {
   sizes?: string; gallery: string[]; slug: string; intro: Intro;
   details: string[];
   attrs: Attributes;
+  sku?: string;
   seoTitle?: string;
   seoDescription?: string;
 };
@@ -110,6 +111,28 @@ type RawProduct = {
   top: string; sub: string; imgs: string[]; intro?: Intro; details?: string[];
   attrs?: Partial<Attributes>;
 };
+
+const catalogBySlug = new Map(raw.products.map((product) => [product.slug, product]));
+
+const normalizeSku = (value?: string | null) => {
+  const sku = value?.trim().replace(/^#\s*/, "");
+  return sku && /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/i.test(sku) && /\d/.test(sku) ? sku : undefined;
+};
+
+export function getProductSku(slug: string, productCode?: string | null): string | undefined {
+  const catalogProduct = catalogBySlug.get(slug);
+  const sku = normalizeSku(productCode);
+  // Imported catalog IDs can still be used by old invoices. Publish the source style instead.
+  if (sku && (!catalogProduct || sku !== String(catalogProduct.id))) return sku;
+  return normalizeSku(catalogProduct?.name.match(/^#?\s*(\S+)\s/)?.[1]);
+}
+
+export function nameWithoutSku(product: Pick<Product, "name" | "sku">): string {
+  const prefix = product.name.match(/^#?\s*(\S+)\s+/);
+  return prefix && prefix[1].toLowerCase() === product.sku?.toLowerCase()
+    ? product.name.slice(prefix[0].length)
+    : product.name;
+}
 
 const EMPTY_ATTRS: Attributes = {
   fit: [], composition: [], fabric: [], weight: [], look: [], for: [], occasion: [],
@@ -181,6 +204,7 @@ export const PRODUCTS: Product[] = (raw.products as RawProduct[]).map(p => {
   const cover = COVER_OVERRIDES[p.slug];
   return {
     id: extractId(p.name),
+    sku: getProductSku(p.slug),
     name: debrand(cleanName(p.name)),
     cat: p.top,
     sub: p.sub || "",
