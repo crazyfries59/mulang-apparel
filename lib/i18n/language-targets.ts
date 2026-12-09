@@ -40,7 +40,24 @@ function normalise(pathname: string): string {
   return path.replace(/\/+$/, "") || "/";
 }
 
-const isProductDetail = (path: string) => /^\/products\/[^/]+$/.test(path);
+/* The category shelves that live under /products as their own routes, plus the
+   paginated copies of them. They look exactly like a product path, which is why
+   /de/products/t-shirts was being offered and answered 404: German has no
+   archive pages, only the catalogue index. */
+const PRODUCT_SHELVES = new Set(["t-shirts", "hoodies", "pants"]);
+
+const isProductShelf = (path: string) => {
+  const segment = /^\/products\/([^/]+)\/?$/.exec(path)?.[1];
+  return segment !== undefined && PRODUCT_SHELVES.has(segment);
+};
+
+const isProductDetail = (path: string) =>
+  /^\/products\/[^/]+$/.test(path) && !isProductShelf(path);
+
+/* Pagination and shelves have no translated twin. Sending the visitor to the
+   language's catalogue index beats hiding the switcher entirely: they asked for
+   the page in German, and the German catalogue is the closest real answer. */
+const isProductBrowse = (path: string) => path.startsWith("/products/");
 
 export function germanHref(path: string): string | null {
   if (path === "/") return "/de";
@@ -49,6 +66,7 @@ export function germanHref(path: string): string | null {
   /* The German detail route builds the whole catalogue, not only the released
      drip, so a product page always has a twin. */
   if (isProductDetail(path)) return `/de${path}`;
+  if (isProductBrowse(path)) return "/de/products";
   return null;
 }
 
@@ -57,6 +75,7 @@ export function arabicHref(path: string): string | null {
   if (path === "/products" || path === "/contact") return `/ar${path}`;
   if (isLandingPath(path) && localesForLanding(path).includes("ar")) return `/ar${path}`;
   if (isProductDetail(path)) return `/ar${path}`;
+  if (isProductBrowse(path)) return "/ar/products";
   /* Arabic keeps two translated pages that are not landings. */
   if (Object.hasOwn(ARABIC_PATHS, path)) return ARABIC_PATHS[path as keyof typeof ARABIC_PATHS];
   return null;
