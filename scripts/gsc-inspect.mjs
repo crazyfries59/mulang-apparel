@@ -170,7 +170,7 @@ async function sitemapUrls() {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function inspect(token, site, url, attempt = 0) {
+async function inspect(token, site, url, attempt = 0, keepRaw = false) {
   const response = await fetch(INSPECT_URL, {
     method: "POST",
     headers: { ...authHeaders(token), "Content-Type": "application/json" },
@@ -180,7 +180,7 @@ async function inspect(token, site, url, attempt = 0) {
   if (response.status === 429 || response.status === 503) {
     if (attempt >= 3) return { url, state: "配额或服务限制", indexed: null };
     await sleep(2000 * (attempt + 1));
-    return inspect(token, site, url, attempt + 1);
+    return inspect(token, site, url, attempt + 1, keepRaw);
   }
 
   if (!response.ok) {
@@ -198,6 +198,7 @@ async function inspect(token, site, url, attempt = 0) {
     lastCrawl: result.lastCrawlTime?.slice(0, 10) ?? null,
     canonical: result.googleCanonical ?? null,
     robots: result.robotsTxtState ?? null,
+    ...(keepRaw ? { raw: body.inspectionResult ?? null } : {}),
   };
 }
 
@@ -241,7 +242,10 @@ async function main() {
   }
 
   const { key } = credential;
-  const identity = key.account ?? key.client_email ?? key.type;
+  const identity =
+    key.account?.trim() ||
+    key.client_email ||
+    (key.type === "authorized_user" ? "gcloud 用户账号" : key.type);
   quotaProject = key.type === "authorized_user" ? (key.quota_project_id ?? null) : null;
   const token = await accessToken(key);
 
@@ -263,6 +267,51 @@ async function main() {
     console.log(`资源：${site}`);
     console.log(`可见资源共 ${sites.length} 个：${sites.join("、")}`);
     console.log(`首页状态：${row.state}${row.lastCrawl ? `（最近抓取 ${row.lastCrawl}）` : ""}`);
+    return;
+  }
+
+  /* Single-URL diagnosis: the coverage state says what Google thinks, the raw
+     payload says why — pageFetchState, indexingState, crawledAs and the
+     referring URLs Google actually found for this page. */
+  const single = argOf("--url", null);
+  if (single) {
+    const targets = single
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean)
+      .map((value) => (value.startsWith("http") ? value : `https://www.${HOST}${value}`));
+    for (const target of targets) {
+      const row = await inspect(token, site, target, 0, true);
+      const raw = row.raw ?? {};
+      const index = raw.indexStatusResult ?? {};
+      console.log(`\n=== ${target.replace(`https://www.${HOST}`, "")} ===`);
+      console.log(`覆盖状态    ${row.state}`);
+      console.log(`索引判定    ${row.verdict}`);
+      console.log(`抓取状态    ${index.pageFetchState ?? "—"}`);
+      console.log(`索引状态    ${index.indexingState ?? "—"}`);
+      console.log(`以何种身份抓 ${index.crawledAs ?? "—"}`);
+      console.log(`用户canonical ${index.userCanonical ?? "—"}`);
+      console.log(`Googlecanonical ${row.canonical ?? "—"}`);
+      console.log(`最近抓取    ${row.lastCrawl ?? "从未"}`);
+      const refs = index.referringUrls ?? [];
+      console.log(`Google 认为的引用来源 (${refs.length})`);
+      for (const ref of refs.slice(0, 8)) console.log(`  ${ref}`);
+      const sitemap = raw.indexStatusResult?.sitemaps ?? [];
+      if (sitemap.length) console.log(`出现在 sitemap：${sitemap.join("、")}`);
+      await sleep(150);
+    }
+    return;
+  }
+
+  /* What Google itself reports about the sitemap: last download, URL count,
+     errors. This separates "never read it" from "read it and ignored the URLs". */
+  if (flag("--sitemaps")) {
+    const response = await fetch(
+      `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps`,
+      { headers: authHeaders(token) },
+    );
+    if (!response.ok) throw new Error(`读取 sitemap 状态失败：HTTP ${response.status}`);
+    console.log(JSON.stringify(await response.json(), null, 2));
     return;
   }
 
