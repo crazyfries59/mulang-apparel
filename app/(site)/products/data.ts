@@ -159,9 +159,21 @@ const extractFabric = (name: string) => {
 const cleanName = (name: string) =>
   name.replace(/^#?\s*[A-Za-z0-9.\-]+\s*/, "").trim() || name;
 
+/* The Hongyu export stores apostrophes as entities ("Kids&#8217;"); left alone they
+   would print as literal text on the cards and in page titles. */
+const decodeEntities = (s: string) =>
+  s
+    .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+
 /* Replace any Hongyu brand references in display text with Mulang (URLs are never passed here). */
 const debrand = (s?: string) =>
-  (s ?? "")
+  decodeEntities(s ?? "")
     .replace(/HONGYU/g, "MULANG")
     .replace(/Hongyu/g, "Mulang")
     .replace(/hongyu(?!apparel)/gi, "Mulang");

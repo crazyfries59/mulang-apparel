@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { nameWithoutSku, type Product } from "@/app/(site)/products/data";
+import type { Product } from "@/app/(site)/products/data";
 import { SITE_URL } from "@/lib/site";
 import CategorySidebar from "@/components/CategorySidebar";
+import ArchiveBrowser from "@/components/ArchiveBrowser";
+import { toBrowseProduct } from "@/lib/products/specs";
 import {
   ARCHIVE_PAGE_SIZE,
   CATEGORY_ARCHIVES,
@@ -50,8 +51,7 @@ export default function ProductArchive({
 }) {
   const shelf = products.filter((product) => product.cat === archive.slug);
   const totalPages = archivePageCount(shelf.length);
-  const start = (page - 1) * ARCHIVE_PAGE_SIZE;
-  const items = shelf.slice(start, start + ARCHIVE_PAGE_SIZE);
+  const browsable = shelf.map(toBrowseProduct);
   const siblings = CATEGORY_ARCHIVES.filter((entry) => entry.slug !== archive.slug);
 
   const jsonLd = [
@@ -123,88 +123,13 @@ export default function ProductArchive({
           <CategorySidebar products={products} activeCat={archive.slug} />
 
           <div className="min-w-0 flex-1">
-          <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <p className="text-sm text-white/40">
-              <span className="font-semibold text-white">{shelf.length}</span> styles
-              {totalPages > 1 && (
-                <span className="text-white/30">
-                  {" "}
-                  · page {page} of {totalPages}
-                </span>
-              )}
-            </p>
-            <Link
-              href="/products"
-              className="text-[0.78rem] font-semibold text-violet-300 transition-colors hover:text-violet-200"
-            >
-              Browse the full catalogue
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-            {items.map((product) => (
-              <Link key={product.slug} href={`/products/${product.slug}`} className="group block">
-                <div className="relative mb-3 aspect-[3/4] overflow-hidden rounded-xl bg-[#141414]">
-                  {product.img ? (
-                    <Image
-                      src={product.img}
-                      alt={nameWithoutSku(product)}
-                      fill
-                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : null}
-                  {product.gsm !== "—" && (
-                    <span className="absolute left-3 top-3 rounded-md bg-black/85 px-2.5 py-1 text-[0.6rem] font-bold tracking-wide text-white backdrop-blur-sm">
-                      {product.gsm}
-                    </span>
-                  )}
-                </div>
-                <p className="mb-1 font-mono text-[0.7rem] font-semibold text-violet-400">{product.id}</p>
-                <div className="flex items-start justify-between gap-2">
-                  <p className="line-clamp-2 text-sm leading-snug text-white/85 transition-colors group-hover:text-white">
-                    {nameWithoutSku(product)}
-                  </p>
-                  <p className="whitespace-nowrap text-sm font-semibold text-white">{product.price}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {totalPages > 1 && (
-            <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
-              {page > 1 && (
-                <Link
-                  href={archivePageHref(archive, page - 1)}
-                  className="rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/60 transition-colors hover:border-white/30 hover:text-white"
-                >
-                  Previous
-                </Link>
-              )}
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
-                <Link
-                  key={number}
-                  href={archivePageHref(archive, number)}
-                  aria-current={number === page ? "page" : undefined}
-                  className={
-                    number === page
-                      ? "rounded-full bg-white px-4 py-2 text-[0.78rem] font-semibold text-black"
-                      : "rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/60 transition-colors hover:border-white/30 hover:text-white"
-                  }
-                >
-                  {number}
-                </Link>
-              ))}
-              {page < totalPages && (
-                <Link
-                  href={archivePageHref(archive, page + 1)}
-                  className="rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/60 transition-colors hover:border-white/30 hover:text-white"
-                >
-                  Next
-                </Link>
-              )}
-            </nav>
-          )}
+          <ArchiveBrowser
+            products={browsable}
+            page={page}
+            pageSize={ARCHIVE_PAGE_SIZE}
+            totalPages={totalPages}
+            basePath={archive.path}
+          />
 
           <div className="mt-14 grid gap-6 border-t border-white/[0.07] pt-8 md:grid-cols-2">
             {archive.landing && (

@@ -1,66 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState, useMemo } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, ArrowRight, X } from "lucide-react";
-import { CATEGORIES, FILTER_FIELDS, nameWithoutSku, type FilterKey, type Product } from "./data";
+import { CATEGORIES, type FilterKey, type Product } from "./data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
 import { categoryHref, isArchiveSlug } from "@/lib/seo/category-href";
 import CategorySidebar from "@/components/CategorySidebar";
-
-const badgeColor = (b: string) =>
-  b === "Best Seller" ? "bg-red-500" : b === "New" ? "bg-violet-500" : "bg-emerald-500";
+import ProductCard from "@/components/ProductCard";
+import SpecFilterPanel from "@/components/SpecFilterPanel";
+import { applySpecs, buildAttrOptions, countActiveSpecs, matchesQuery, normalize } from "@/lib/products/specs";
 
 /* The three shelves that own an archive page link out of /products; the eleven
    smaller ones filter in place, so scrolling is only suppressed for those. */
 const catHref = (slug: string) => (slug === "all" ? "/products" : categoryHref(slug));
 const keepsScroll = (slug: string) => slug === "all" || !isArchiveSlug(slug);
 
-/* Style numbers are displayed as "#K1160" but buyers type "k1160", "1160" or "K-1160",
-   so compare on letters + digits only. */
-const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-const matchesQuery = (product: Product, q: string, nq: string) => {
-  const fields = [
-    product.id, product.sku ?? "", product.name, product.cat, product.sub, product.fabric, product.slug,
-    ...Object.values(product.attrs ?? {}).flat(),
-  ];
-  if (fields.some(f => f.toLowerCase().includes(q))) return true;
-  return nq !== "" && fields.some(f => normalize(f).includes(nq));
-};
-
-/* Weight has ~50 distinct GSM values from Hongyu; group them into the same
-   four bands the reference site uses so the filter stays readable. */
-const weightBand = (gsm: string): string | null => {
-  const n = parseInt(gsm, 10);
-  if (!Number.isFinite(n)) return null;
-  if (n <= 180) return "Up to 180 GSM";
-  if (n <= 250) return "180-250 GSM";
-  if (n <= 350) return "250-350 GSM";
-  return "350+ GSM";
-};
-const WEIGHT_BANDS = ["Up to 180 GSM", "180-250 GSM", "250-350 GSM", "350+ GSM"];
-
-const valueOf = (p: Product, key: FilterKey): string[] =>
-  key === "weight"
-    ? (p.attrs?.weight ?? []).map(weightBand).filter((v): v is string => Boolean(v))
-    : (p.attrs?.[key] ?? []);
-
-/* Mirror Hongyu's priority order for the most common options; everything
-   else follows alphabetically so the list is stable across syncs. */
-const PRIORITY: Record<FilterKey, string[]> = {
-  fit: ["Oversized", "Regular", "Boxy", "Slim", "Crop", "Raglan"],
-  composition: ["100% Cotton", "Cotton & Polyester", "Cotton & Spandex", "Polyester", "Nylon", "Cotton & Sorona", "Modal", "Terry", "Spandex", "Bamboo", "Lyocell"],
-  fabric: ["French Terry", "Fleece", "Jersey", "Pique", "Denim", "Waffle", "Mesh", "Canvas"],
-  weight: WEIGHT_BANDS,
-  look: ["Solid", "Washed", "Color Block", "Print"],
-  for: ["Unisex", "Men", "Women", "Kids", "Baby"],
-  occasion: ["Streetwear", "Sports & Gym", "Casual", "Outdoor", "Y2K", "Beach & Swim", "Loungewear", "Workwear"],
-};
+/* The spec grouping, matching and ordering lives in lib/products/specs so the
+   archives narrow a shelf exactly the way the catalogue does. */
 
 export default function ProductsView({ products }: { products: Product[] }) {
   const searchParams = useSearchParams();
@@ -129,16 +89,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
     [activeCat, products],
   );
 
-  const attrOptions = useMemo(() => {
-    const out: Record<FilterKey, string[]> = { fit: [], composition: [], fabric: [], weight: [], look: [], for: [], occasion: [] };
-    for (const field of FILTER_FIELDS) {
-      const seen = new Set<string>();
-      for (const p of catProducts) for (const v of valueOf(p, field.key)) seen.add(v);
-      const priority = PRIORITY[field.key].filter(v => seen.has(v));
-      out[field.key] = [...priority, ...[...seen].filter(v => !priority.includes(v)).sort()];
-    }
-    return out;
-  }, [catProducts]);
+  const attrOptions = useMemo(() => buildAttrOptions(catProducts), [catProducts]);
 
   const filtered = useMemo(() => {
     let list = catProducts;
@@ -147,15 +98,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
       const nq = normalize(q);
       list = list.filter(p => matchesQuery(p, q, nq));
     }
-    for (const field of FILTER_FIELDS) {
-      const chosen = selectedAttrs[field.key];
-      /* Ignore a choice the new category does not offer: switching category
-         must never land on an empty grid for one frame before the reset runs. */
-      if (chosen && attrOptions[field.key].includes(chosen)) {
-        list = list.filter(p => valueOf(p, field.key).includes(chosen));
-      }
-    }
-    return list;
+    return applySpecs(list, selectedAttrs, attrOptions) as Product[];
   }, [catProducts, search, selectedAttrs, attrOptions]);
 
   const toggleAttr = (key: FilterKey, value: string) =>
@@ -167,10 +110,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
     });
   /* Only count choices the current category actually offers, so the badge never
      claims an active filter the grid is not applying. */
-  const activeAttrCount = FILTER_FIELDS.filter(field => {
-    const chosen = selectedAttrs[field.key];
-    return Boolean(chosen && attrOptions[field.key].includes(chosen));
-  }).length;
+  const activeAttrCount = countActiveSpecs(selectedAttrs, attrOptions);
 
   /* A spec chosen in one category rarely applies to another; reset on category change. */
   useEffect(() => {
@@ -241,67 +181,16 @@ export default function ProductsView({ products }: { products: Product[] }) {
             </div>
 
             {/* attribute filters — client-side only, no URL changes */}
-            <div className="border border-white/10 rounded-xl mb-6 overflow-hidden bg-white/[0.03]">
-              <button
-                type="button"
-                onClick={() => setFiltersOpen(o => !o)}
-                aria-expanded={filtersOpen}
-                className="w-full flex items-center justify-between px-4 py-3 text-xs tracking-widest uppercase text-white/80 hover:text-white transition-colors"
-              >
-                <span className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-violet-400" />
-                  Filter by specs{activeAttrCount ? ` · ${activeAttrCount} active` : ""}
-                </span>
-                <span className="flex items-center gap-3">
-                  {activeAttrCount > 0 && (
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      onClick={(e) => { e.stopPropagation(); setSelectedAttrs({}); }}
-                      onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); setSelectedAttrs({}); } }}
-                      className="normal-case tracking-normal text-violet-400 hover:text-violet-300"
-                    >
-                      Clear
-                    </span>
-                  )}
-                  <span className={`transition-transform ${filtersOpen ? "rotate-180" : ""}`}>▾</span>
-                </span>
-              </button>
-              {filtersOpen && (
-                <div className="border-t border-white/10 divide-y divide-white/[0.06]">
-                  {FILTER_FIELDS.map(field => {
-                    const options = attrOptions[field.key];
-                    if (!options.length) return null;
-                    const chosen = selectedAttrs[field.key];
-                    const isAll = !chosen || !options.includes(chosen);
-                    return (
-                      <div key={field.key} className="flex gap-3 px-4 py-2.5 items-start">
-                        <span className="w-24 flex-shrink-0 pt-1.5 text-[0.62rem] tracking-widest uppercase text-white/45">{field.label}</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setSelectedAttrs(prev => { const n = { ...prev }; delete n[field.key]; return n; })}
-                            className={`px-2.5 py-1 rounded-full border text-[0.74rem] transition-colors ${isAll ? "border-violet-500/50 bg-violet-500/15 text-violet-300" : "border-white/10 text-white/50 hover:text-white hover:border-white/30"}`}
-                          >
-                            All
-                          </button>
-                          {options.map(option => (
-                            <button
-                              key={option}
-                              type="button"
-                              onClick={() => toggleAttr(field.key, option)}
-                              className={`px-2.5 py-1 rounded-full border text-[0.74rem] transition-colors ${chosen === option ? "border-violet-500/50 bg-violet-500/15 text-violet-300" : "border-white/10 text-white/60 hover:text-white hover:border-white/30"}`}
-                            >
-                              {option}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <SpecFilterPanel
+              options={attrOptions}
+              selected={selectedAttrs}
+              activeCount={activeAttrCount}
+              open={filtersOpen}
+              onToggle={() => setFiltersOpen(o => !o)}
+              onToggleField={toggleAttr}
+              onClearField={(key) => setSelectedAttrs(prev => { const n = { ...prev }; delete n[key]; return n; })}
+              onClear={() => setSelectedAttrs({})}
+            />
 
             {/* mobile category chips */}
             <div className="lg:hidden flex gap-1.5 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
@@ -316,38 +205,13 @@ export default function ProductsView({ products }: { products: Product[] }) {
             </div>
 
             {/* grid */}
-            <motion.div layout className="grid grid-cols-2 md:grid-cols-3 gap-x-5 gap-y-8">
+            <motion.div layout className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4">
               <AnimatePresence>
                 {filtered.map((p, i) => (
                   <motion.div key={p.slug} layout
                     initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }} transition={{ duration: 0.25, delay: i * 0.03 }}>
-                    <Link href={`/products/${p.slug}`} className="group block">
-                      <div className="relative aspect-[3/4] rounded-xl overflow-hidden bg-[#141414] mb-3">
-                        <Image src={p.img} alt={p.name} fill
-                          className="object-cover transition-transform duration-700 group-hover:scale-105"
-                          sizes="(max-width:768px) 50vw, 33vw" />
-                        {p.gsm !== "—" && (
-                          <span className="absolute top-3 left-3 bg-black/85 backdrop-blur-sm text-white text-[0.6rem] font-bold tracking-wide px-2.5 py-1 rounded-md">
-                            {p.gsm}
-                          </span>
-                        )}
-                        {p.badge && (
-                          <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-md text-[0.55rem] font-bold uppercase tracking-wider text-white ${badgeColor(p.badge)}`}>
-                            {p.badge}
-                          </span>
-                        )}
-                      </div>
-                      {p.sku && (
-                        <p className="text-violet-400 text-[0.7rem] font-semibold font-mono mb-1">Style {p.sku}</p>
-                      )}
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-white/85 text-sm leading-snug group-hover:text-white transition-colors line-clamp-2">
-                          {nameWithoutSku(p)}
-                        </p>
-                        <p className="text-white font-semibold text-sm whitespace-nowrap">{p.price}</p>
-                      </div>
-                    </Link>
+                    <ProductCard product={p} />
                   </motion.div>
                 ))}
               </AnimatePresence>
