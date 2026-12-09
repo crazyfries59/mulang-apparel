@@ -214,8 +214,83 @@ const DE: ProductDetailUi = {
  * at an empty object — a missing locale must never render a page of blank labels.
  * Replace the `ar` value when the Arabic product page ships.
  */
+
+/* "50 pcs" reads as English on an Arabic page; the number stays, the unit does not. */
+const arUnit = (value: string) => value.replace(/\s*pcs?\b/gi, " قطعة").replace(/\s*days?\b/gi, " يومًا");
+
+const AR: ProductDetailUi = {
+  home: "الرئيسية",
+  products: "المنتجات",
+  stylePrefix: "موديل",
+  introduction: "نظرة عامة",
+  priceNote: "السعر للقطعة السادة فقط ولا يشمل الشحن.",
+  perPiece: "/ قطعة",
+  weight: "الوزن",
+  moq: "الحد الأدنى",
+  lead: "مدة الإنتاج",
+  producePrompt: "هل تريد الإنتاج لعلامتك؟",
+  produceTail: "— كميات صغيرة، وتصنيع كامل OEM / ODM.",
+  manufacturerSuffix: "مصنع",
+  inquiryNow: "اطلب عرض سعر",
+  requestSample: "اطلب عيّنة",
+  whatsapp: "واتساب",
+  whatsappMessage: (name) => `مرحبًا! أنا مهتم بـ ${name}. هل يمكنكم إرسال تفاصيل أكثر؟`,
+  bannerSubtitle: "تصنيع ملابس حسب الطلب · قوانغتشو، الصين",
+  sizeInformation: "المقاسات والمواصفات",
+  sku: "رقم الموديل",
+  thickness: "وزن القماش",
+  fabric: "الخامة",
+  availableSizes: "المقاسات المتاحة",
+  customSizing: "مقاسات حسب مواصفاتك — للبالغين والأطفال.",
+  washingInstructions: "تعليمات العناية",
+  washCold: "غسيل آلي بماء بارد",
+  noBleach: "لا تستخدم المبيّض",
+  tumbleLow: "تجفيف بحرارة منخفضة",
+  warmIron: "كيّ دافئ عند الحاجة",
+  measurementNote:
+    "قد تختلف المقاسات اليدوية بمقدار 1–3 سم. جدول المقاسات التفصيلي (الطول / الصدر / الكتف / الكم) يُرسل مع عرض السعر.",
+  sizeChart: "جدول المقاسات",
+  unitNote: "الوحدة: سم · إرشادية — المواصفة الدقيقة تُعتمد مع عرض السعر",
+  size: "المقاس",
+  customProcess: "خطوات الطلب",
+  steps: [
+    { n: "الخطوة 1", t: "اختيار اللون والمقاس", d: "اختر من ألوان المخزون ونطاق المقاسات الذي تحتاجه." },
+    { n: "الخطوة 2", t: "إرسال التصميم أو الشعار", d: "أرسل تصميمك أو شعارك أو ملفك الفني — ونرشّح التقنية الأنسب." },
+    { n: "الخطوة 3", t: "اعتماد العيّنة والإنتاج", d: "بعد اعتماد عيّنة ما قبل الإنتاج نبدأ تصنيع طلبك." },
+  ],
+  capabilities: [
+    "علامة خاصة",
+    "طباعة حرارية",
+    "طباعة رقمية",
+    "حجر الراين",
+    "طباعة فلك",
+    "تطريز",
+    "تطريز ثلاثي الأبعاد",
+  ],
+  productDetail: "تفاصيل المنتج",
+  frontAndBack: "الأمام والخلف",
+  front: "الأمام",
+  back: "الخلف",
+  printing: "طباعة",
+  moreIn: (category) => `المزيد من ${category}`,
+  introLabels: {
+    feature: "الميزة",
+    size: "المقاس",
+    material: "الخامة",
+    weight: "الوزن",
+    blank: "سادة",
+    logo: "تخصيص الشعار",
+    clothing: "تخصيص القطعة",
+  },
+  introValues: {
+    blank: (moq) => `الحد الأدنى ${arUnit(moq)}، مع إمكانية خلط الموديل واللون والمقاسات.`,
+    logo: (moq) => `الحد الأدنى ${arUnit(moq)}، مع تغيير الملصق الخاص وطباعة الشعار.`,
+    clothing: "الحد الأدنى 100 قطعة لكل موديل ولكل لون (4 مقاسات). قصّ وخياطة كامل حسب مواصفاتك.",
+  },
+};
+
 export const PRODUCT_DETAIL_UI: Record<SiteLocale, ProductDetailUi> = {
   en: EN,
   de: DE,
-  ar: EN,
+  ar: AR,
 };

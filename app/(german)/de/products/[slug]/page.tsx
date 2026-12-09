@@ -45,7 +45,7 @@ export async function generateMetadata(
     description,
     alternates: {
       canonical: `/de/products/${p.slug}`,
-      languages: alternatesFor(`/products/${p.slug}`),
+      languages: alternatesFor(`/products/${p.slug}`, ["de", "ar"]),
     },
     openGraph: {
       title,

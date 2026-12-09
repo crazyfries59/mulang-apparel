@@ -6,6 +6,7 @@ import CapEditorial from "@/components/CapEditorial";
 import { capCopyFor } from "@/lib/content/cap-copy";
 import { SITE_URL } from "@/lib/site";
 import { buildProductDescription, buildProductSpecLine, buildProductTitle } from "@/lib/seo/product-copy";
+import { alternatesFor } from "@/lib/i18n/locales";
 
 /* The markets the factory actually ships to. Search Console asked for
    shippingDetails and hasMerchantReturnPolicy on every offer; both need ISO
@@ -49,7 +50,10 @@ export async function generateMetadata(
     // suffix cannot push a product title past the SERP truncation point.
     title: { absolute: title },
     description,
-    alternates: { canonical: `/products/${p.slug}` },
+    alternates: {
+      canonical: `/products/${p.slug}`,
+      languages: alternatesFor(`/products/${p.slug}`, ["de", "ar"]),
+    },
     openGraph: {
       title,
       description,

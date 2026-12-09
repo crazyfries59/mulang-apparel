@@ -22,6 +22,7 @@ import type { Product } from "@/app/(site)/products/data";
 import type { SiteLocale } from "@/lib/i18n/locales";
 import { EN_NARRATIVE } from "./narrative/en";
 import { DE_NARRATIVE } from "./narrative/de";
+import { AR_NARRATIVE } from "./narrative/ar";
 import { makePick, type NarrativeLocale, type ProductNarrative } from "./narrative/types";
 
 export type { ProductNarrative };
@@ -29,9 +30,7 @@ export type { ProductNarrative };
 const MODULES: Record<SiteLocale, NarrativeLocale> = {
   en: EN_NARRATIVE,
   de: DE_NARRATIVE,
-  /* Arabic product pages do not exist yet; pointing at English keeps the type
-     total, and no Arabic route can render it until one is added. */
-  ar: EN_NARRATIVE,
+  ar: AR_NARRATIVE,
 };
 
 export function productNarrative(product: Product, locale: SiteLocale = "en"): ProductNarrative {

@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 const NAVIGATION = [
   { href: ARABIC_PATHS["/"], text: "الرئيسية" },
+  { href: "/ar/products", text: "المنتجات" },
   { href: ARABIC_PATHS["/t-shirt-manufacturer"], text: "التي شيرتات" },
   { href: ARABIC_PATHS["/custom-streetwear-manufacturer"], text: "أزياء الشارع" },
   { href: ARABIC_PATHS["/custom-hoodie-manufacturer"], text: "الهوديز" },
