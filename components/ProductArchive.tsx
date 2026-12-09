@@ -5,7 +5,7 @@ import type { Product } from "@/app/(site)/products/data";
 import { SITE_URL } from "@/lib/site";
 import CategorySidebar from "@/components/CategorySidebar";
 import ArchiveBrowser from "@/components/ArchiveBrowser";
-import { toBrowseProduct } from "@/lib/products/specs";
+import { oversizedFirst, toBrowseProduct } from "@/lib/products/specs";
 import {
   ARCHIVE_PAGE_SIZE,
   CATEGORY_ARCHIVES,
@@ -49,7 +49,7 @@ export default function ProductArchive({
   products: Product[];
   page: number;
 }) {
-  const shelf = products.filter((product) => product.cat === archive.slug);
+  const shelf = oversizedFirst(products.filter((product) => product.cat === archive.slug));
   const totalPages = archivePageCount(shelf.length);
   const browsable = shelf.map(toBrowseProduct);
   const siblings = CATEGORY_ARCHIVES.filter((entry) => entry.slug !== archive.slug);

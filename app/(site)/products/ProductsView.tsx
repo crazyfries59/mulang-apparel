@@ -12,7 +12,7 @@ import { categoryHref, isArchiveSlug } from "@/lib/seo/category-href";
 import CategorySidebar from "@/components/CategorySidebar";
 import ProductCard from "@/components/ProductCard";
 import SpecFilterPanel from "@/components/SpecFilterPanel";
-import { applySpecs, buildAttrOptions, countActiveSpecs, matchesQuery, normalize } from "@/lib/products/specs";
+import { applySpecs, buildAttrOptions, countActiveSpecs, matchesQuery, normalize, oversizedFirst } from "@/lib/products/specs";
 
 /* The three shelves that own an archive page link out of /products; the eleven
    smaller ones filter in place, so scrolling is only suppressed for those. */
@@ -85,7 +85,10 @@ export default function ProductsView({ products }: { products: Product[] }) {
   /* Options are scoped to the active category, so each category shows only the
      specs that actually exist in it (e.g. Hoodies -> Fleece / French Terry). */
   const catProducts = useMemo(
-    () => activeCat === "all" ? products : products.filter(p => p.cat === activeCat || p.sub === activeCat),
+    () =>
+      oversizedFirst(
+        activeCat === "all" ? products : products.filter(p => p.cat === activeCat || p.sub === activeCat),
+      ),
     [activeCat, products],
   );
 

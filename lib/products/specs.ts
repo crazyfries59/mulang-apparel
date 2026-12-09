@@ -24,6 +24,19 @@ export const toBrowseProduct = (product: Product): BrowseProduct => ({
 
 export const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
+/* A shelf opens on the oversized silhouettes. They are the widest, most
+   photogenic shape in the range, so a wall of 300 cards leads with the styles
+   that show what the factory can make. Everything else keeps the order it
+   arrived in — this is a partition, not a re-sort, so nothing else moves. */
+export function oversizedFirst<T extends { attrs?: Record<string, string[]> }>(list: T[]): T[] {
+  const isOversized = (p: T) =>
+    (p.attrs?.fit ?? []).some((value) => value.toLowerCase().replace(/[^a-z]/g, "") === "oversized");
+  const leading: T[] = [];
+  const rest: T[] = [];
+  for (const item of list) (isOversized(item) ? leading : rest).push(item);
+  return [...leading, ...rest];
+}
+
 /* Style numbers are displayed as "#K1160" but buyers type "k1160", "1160" or "K-1160",
    so the query is also compared with every separator removed. */
 export const matchesQuery = (product: BrowseProduct, q: string, nq: string) => {
