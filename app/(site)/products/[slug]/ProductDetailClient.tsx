@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { catLabel, nameWithoutSku, type Product } from "../data";
 import { landingForCategory } from "@/lib/seo/category-landing";
+import { productNarrative } from "@/lib/seo/product-narrative";
 
 const badgeBg = (b: string) =>
   b === "Best Seller" ? "bg-red-500" : b === "New" ? "bg-violet-500" : "bg-emerald-500";
@@ -95,6 +96,10 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
   const sizes = parseSizes(p.sizes);
   const intro = p.intro ?? {};
   const details = p.details ?? [];
+  /* Three paragraphs generated from this record's own weight, category, MOQ and
+     lead time. Without them the 331 pages differ only by SKU, photo and GSM,
+     which is what got them classified as near-duplicates. */
+  const narrative = productNarrative(p);
   const cleanedSizes = cleanSizes(sizes);
   const categoryLanding = landingForCategory(p.cat);
   const chart = cleanedSizes.length ? buildSizeChart(cleanedSizes, isBottom(p.cat, p.sub)) : null;
@@ -318,6 +323,16 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
             </div>
           </div>
         )}
+
+        {/* ── FABRIC, DECORATION AND ORDERING (derived from this record) ── */}
+        <SectionHeader icon={<Droplets size={16} />} title={narrative.heading} />
+        <div className="mx-auto mb-10 max-w-[820px] space-y-4">
+          {narrative.paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 32)} className="text-sm leading-relaxed text-white/55">
+              {paragraph}
+            </p>
+          ))}
+        </div>
 
         {/* ── CUSTOM PROCESS (MULANG branded, shared) ── */}
         <SectionHeader icon={<Wand2 size={16} />} title="Custom Process" />

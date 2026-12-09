@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/app/(site)/products/data";
+import { categoryHref } from "@/lib/seo/category-href";
 import { arabicPathFor } from "@/lib/i18n/pilot-routes";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Search, MessageCircle, ChevronDown, ArrowRight } from "lucide-react";
@@ -188,7 +189,7 @@ export default function Navbar() {
                           {CATEGORIES.map((c) => {
                             const on = activeProductCat === c.slug;
                             return (
-                              <Link key={c.slug} href={`/products?cat=${c.slug}`}
+                              <Link key={c.slug} href={categoryHref(c.slug)}
                                 onMouseEnter={() => setProductCat(c.slug)}
                                 className={`flex items-center justify-between px-5 py-2.5 text-[0.82rem] transition-colors ${
                                   on ? "text-violet-400 bg-white/5" : "text-white/55 hover:text-white hover:bg-white/3"}`}>
@@ -209,14 +210,14 @@ export default function Navbar() {
                           {activeGroup.subs ? (
                             <div className="flex flex-col">
                               {activeGroup.subs.map((s) => (
-                                <Link key={s.label} href={`/products?cat=${s.slug}`}
+                                <Link key={s.label} href={categoryHref(s.slug)}
                                   className="py-2 text-[0.85rem] text-white/60 hover:text-white hover:translate-x-1 transition-all">
                                   {s.label}
                                 </Link>
                               ))}
                             </div>
                           ) : (
-                            <Link href={`/products?cat=${activeGroup.slug}`}
+                            <Link href={categoryHref(activeGroup.slug)}
                               className="inline-flex items-center gap-1.5 py-2 text-[0.85rem] text-white/60 hover:text-white transition-colors">
                               View all {activeGroup.label} <ArrowRight size={11} />
                             </Link>
@@ -224,7 +225,7 @@ export default function Navbar() {
                         </div>
 
                         {/* right — featured image of active category */}
-                        <Link href={`/products?cat=${activeGroup.slug}`}
+                        <Link href={categoryHref(activeGroup.slug)}
                           className="w-[190px] flex-shrink-0 relative overflow-hidden group/img border-l border-white/6">
                           <Image src={activeGroup.img} alt={activeGroup.label} fill sizes="190px"
                             className="object-cover transition-transform duration-500 group-hover/img:scale-105" />
@@ -433,7 +434,7 @@ export default function Navbar() {
                 <p className="label mb-3">Product Categories</p>
                 <div className="grid grid-cols-2 gap-2">
                   {CATEGORIES.map(({ label: c, slug }) => (
-                    <Link key={c} href={`/products?cat=${slug}`}
+                    <Link key={c} href={categoryHref(slug)}
                       className="py-2.5 px-3 border border-white/8 rounded-xl text-xs text-white/50 hover:text-white hover:border-violet-500/40 transition-all text-center">
                       {c}
                     </Link>

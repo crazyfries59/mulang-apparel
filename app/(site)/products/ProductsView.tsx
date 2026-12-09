@@ -9,11 +9,15 @@ import { useSearchParams } from "next/navigation";
 import { Search, ArrowRight, X } from "lucide-react";
 import { CATEGORIES, FILTER_FIELDS, nameWithoutSku, type FilterKey, type Product } from "./data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
+import { categoryHref, isArchiveSlug } from "@/lib/seo/category-href";
 
 const badgeColor = (b: string) =>
   b === "Best Seller" ? "bg-red-500" : b === "New" ? "bg-violet-500" : "bg-emerald-500";
 
-const catHref = (slug: string) => (slug === "all" ? "/products" : `/products?cat=${slug}`);
+/* The three shelves that own an archive page link out of /products; the eleven
+   smaller ones filter in place, so scrolling is only suppressed for those. */
+const catHref = (slug: string) => (slug === "all" ? "/products" : categoryHref(slug));
+const keepsScroll = (slug: string) => slug === "all" || !isArchiveSlug(slug);
 
 /* Style numbers are displayed as "#K1160" but buyers type "k1160", "1160" or "K-1160",
    so compare on letters + digits only. */
@@ -188,7 +192,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
       <Link
         key={slug}
         href={catHref(slug)}
-        scroll={false}
+        scroll={keepsScroll(slug) ? false : undefined}
         className={`w-full flex items-center justify-between py-2 text-sm transition-colors
           ${active ? "text-violet-400 font-semibold" : "text-white/55 hover:text-white"}`}
       >
@@ -248,7 +252,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
                         {c.subs.map(s => {
                           const a = activeCat === s.slug;
                           return (
-                            <Link key={s.slug} href={catHref(s.slug)} scroll={false}
+                            <Link key={s.slug} href={catHref(s.slug)} scroll={keepsScroll(s.slug) ? false : undefined}
                               className={`flex items-center justify-between py-1.5 text-[0.8rem] transition-colors
                                 ${a ? "text-violet-400 font-semibold" : "text-white/40 hover:text-white/80"}`}>
                               <span>{s.label}</span>
@@ -356,7 +360,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
             {/* mobile category chips */}
             <div className="lg:hidden flex gap-1.5 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
               {[["all", "All"], ...CATEGORIES.map(c => [c.slug, c.label] as const)].map(([slug, label]) => (
-                <Link key={slug} href={catHref(slug)} scroll={false}
+                <Link key={slug} href={catHref(slug)} scroll={keepsScroll(slug) ? false : undefined}
                   className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[0.62rem] tracking-widest uppercase font-semibold transition-all ${
                     activeCat === slug ? "bg-white text-black" : "border border-white/10 text-white/40"
                   }`}>

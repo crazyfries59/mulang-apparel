@@ -1,8 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import { CATEGORIES, type Product } from "@/app/(site)/products/data";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { CATEGORIES, catLabel, nameWithoutSku, type Product } from "@/app/(site)/products/data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
+import { categoryHref } from "@/lib/seo/category-href";
 
 /* Eight blocks from the headwear line, shown on the catalogue page because the
    accessories shelf only holds five SKUs. Server-rendered, so the pictures and
@@ -33,6 +34,40 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
     counts.set(product.cat, (counts.get(product.cat) ?? 0) + 1);
   }
 
+  /* Every style, grouped by shelf and then by sub-category. The product cards
+     live in ProductsView, a client component, so without this block the HTML
+     that a crawler receives first is a catalogue page holding 331 products and
+     zero links to any of them. */
+  const groups = CATEGORIES.map((category) => {
+    const items = products.filter((product) => product.cat === category.slug);
+    const subs = new Map<string, Product[]>();
+    for (const item of items) {
+      const key = item.sub || "";
+      const bucket = subs.get(key);
+      if (bucket) bucket.push(item);
+      else subs.set(key, [item]);
+    }
+    return { slug: category.slug, label: category.label, items, subs };
+  }).filter((group) => group.items.length > 0);
+
+  /* A style whose `cat` is missing from the shelf list still needs a link. */
+  const shelfSlugs = new Set(CATEGORIES.map((category) => category.slug));
+  const orphans = products.filter((product) => !shelfSlugs.has(product.cat));
+
+  const styleLink = (product: Product) => (
+    <li key={product.slug}>
+      <Link
+        href={`/products/${product.slug}`}
+        className="flex items-baseline justify-between gap-2 text-[0.78rem] leading-snug text-white/50 transition-colors hover:text-violet-300"
+      >
+        <span>{nameWithoutSku(product)}</span>
+        {product.gsm !== "—" && (
+          <span className="shrink-0 font-mono text-[0.62rem] text-white/25">{product.gsm}</span>
+        )}
+      </Link>
+    </li>
+  );
+
   return (
     <section className="border-t border-white/5 px-6 pb-24 pt-12">
       <div className="container mx-auto max-w-[1280px]">
@@ -46,7 +81,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
           {CATEGORIES.map((category) => (
             <li key={category.slug}>
               <Link
-                href={`/products?cat=${category.slug}`}
+                href={categoryHref(category.slug)}
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/65 transition-colors hover:border-white/30 hover:text-white"
               >
                 {category.label}
@@ -128,6 +163,74 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
             ))}
           </div>
         </Link>
+
+        {/* ── Full style index ──────────────────────────────────────────
+            Collapsed by default so the page still reads as a catalogue, but the
+            links sit in the HTML whether or not a browser opens them. */}
+        <section className="mt-14">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="label">All styles</h2>
+            <span className="font-mono text-[0.68rem] text-white/30">{products.length} styles</span>
+          </div>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/45">
+            Every style in the line, grouped by category. Each link opens the style page with fabric weight,
+            size range, MOQ and lead time.
+          </p>
+
+          <div className="mt-6 border-t border-white/[0.07]">
+            {groups.map((group) => (
+              <details key={group.slug} className="group border-b border-white/[0.07]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <span className="text-[0.9rem] font-semibold text-white/80 transition-colors group-hover:text-white">
+                    {group.label}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className="font-mono text-[0.68rem] text-white/30">{group.items.length}</span>
+                    <ChevronDown
+                      size={14}
+                      className="text-white/25 transition-transform group-open:rotate-180"
+                    />
+                  </span>
+                </summary>
+
+                <div className="pb-5">
+                  {Array.from(group.subs.entries()).map(([sub, list]) => (
+                    <div key={sub || "all"} className="mt-1 first:mt-0">
+                      {sub && group.subs.size > 1 && (
+                        <p className="mb-1.5 mt-3 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/25">
+                          {catLabel(sub)}
+                        </p>
+                      )}
+                      <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                        {list.map(styleLink)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ))}
+
+            {orphans.length > 0 && (
+              <details className="group border-b border-white/[0.07]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
+                  <span className="text-[0.9rem] font-semibold text-white/80 transition-colors group-hover:text-white">
+                    More styles
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className="font-mono text-[0.68rem] text-white/30">{orphans.length}</span>
+                    <ChevronDown
+                      size={14}
+                      className="text-white/25 transition-transform group-open:rotate-180"
+                    />
+                  </span>
+                </summary>
+                <ul className="grid gap-x-6 gap-y-1.5 pb-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {orphans.map(styleLink)}
+                </ul>
+              </details>
+            )}
+          </div>
+        </section>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { getCmsPosts } from "@/lib/content";
 import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
 import { IMPORT_MARKETS } from "@/lib/content/import-guides";
+import { CATEGORY_ARCHIVES } from "@/lib/seo/category-archives";
 
 const STATIC_ROUTES = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
@@ -12,6 +13,7 @@ const STATIC_ROUTES = [
   { path: "/custom-hoodie-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/custom-streetwear-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/custom-caps-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
+  { path: "/custom-pants-manufacturer", priority: 0.9, changeFrequency: "weekly" as const },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" as const },
   { path: "/services", priority: 0.8, changeFrequency: "monthly" as const },
   { path: "/global-shipping", priority: 0.6, changeFrequency: "monthly" as const },
@@ -88,5 +90,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticEntries, ...importEntries, ...arabicEntries, ...headwearEntries, ...blogEntries];
+  /* The three shelves big enough to own a page — 145 t-shirts, 73 hoodies and
+     67 trousers, 86% of the line — now have real archive URLs with server-
+     rendered cards and pagination. Only page 1 is listed; later pages are
+     reached from the pagination links and would only dilute the queue. */
+  const archiveEntries: MetadataRoute.Sitemap = CATEGORY_ARCHIVES.map((archive) => ({
+    url: `${SITE_URL}${archive.path}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.9,
+  }));
+
+  return [
+    ...staticEntries,
+    ...archiveEntries,
+    ...importEntries,
+    ...arabicEntries,
+    ...headwearEntries,
+    ...blogEntries,
+  ];
 }

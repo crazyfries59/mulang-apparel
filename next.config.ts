@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  /* The three shelves big enough to own an indexable archive (/products/t-shirts,
+     /products/hoodies, /products/pants) used to be ?cat= filters on /products,
+     all canonicalised back to the same URL. Their permanent redirect lives in
+     proxy.ts rather than here: the config redirect passes the incoming query
+     string through to the destination, which would leave /products/t-shirts
+     carrying a stale ?cat=t-shirts. The eleven smaller shelves stay as filters
+     and are deliberately not redirected. */
 };
 
 export default withPayload(nextConfig);
