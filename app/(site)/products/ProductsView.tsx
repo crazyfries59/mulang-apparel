@@ -7,7 +7,7 @@ import AnimatedSection from "@/components/AnimatedSection";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, ArrowRight, X } from "lucide-react";
-import { CATEGORIES, FILTER_FIELDS, type FilterKey, type Product } from "./data";
+import { CATEGORIES, FILTER_FIELDS, nameWithoutSku, type FilterKey, type Product } from "./data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
 
 const badgeColor = (b: string) =>
@@ -21,7 +21,7 @@ const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 const matchesQuery = (product: Product, q: string, nq: string) => {
   const fields = [
-    product.id, product.name, product.cat, product.sub, product.fabric, product.slug,
+    product.id, product.sku ?? "", product.name, product.cat, product.sub, product.fabric, product.slug,
     ...Object.values(product.attrs ?? {}).flat(),
   ];
   if (fields.some(f => f.toLowerCase().includes(q))) return true;
@@ -388,10 +388,12 @@ export default function ProductsView({ products }: { products: Product[] }) {
                           </span>
                         )}
                       </div>
-                      <p className="text-violet-400 text-[0.7rem] font-semibold font-mono mb-1">{p.id}</p>
+                      {p.sku && (
+                        <p className="text-violet-400 text-[0.7rem] font-semibold font-mono mb-1">Style {p.sku}</p>
+                      )}
                       <div className="flex items-start justify-between gap-2">
                         <p className="text-white/85 text-sm leading-snug group-hover:text-white transition-colors line-clamp-2">
-                          {p.name}
+                          {nameWithoutSku(p)}
                         </p>
                         <p className="text-white font-semibold text-sm whitespace-nowrap">{p.price}</p>
                       </div>

@@ -36,6 +36,7 @@ test("CMS product mapping preserves the fields used by listing and detail pages"
 
   assert.equal(product.slug, "heavy-cotton-tee");
   assert.equal(product.id, "#TS-01");
+  assert.equal(product.sku, "TS-01");
   assert.equal(product.cat, "t-shirts");
   assert.equal(product.img, "/products/t-shirts/heavy-cotton-tee/img-1.jpg");
   assert.equal(product.intro.Feature, "Relaxed fit");
@@ -45,6 +46,28 @@ test("CMS product mapping preserves the fields used by listing and detail pages"
     "/products/t-shirts/heavy-cotton-tee/img-2.jpg",
   ]);
   assert.equal(product.seoTitle, "Heavy Cotton Tee | Mulang");
+});
+
+test("the storefront uses the source style while legacy invoice references stay intact", () => {
+  const product = mapCmsProduct({
+    productCode: "23180",
+    name: "#S3606 Long-Staple Cotton 32s 210GSM Polo Shirt",
+    slug: "s3606-long-staple-cotton-32s-210gsm-polo-shirt",
+  });
+
+  assert.equal(product.id, "23180");
+  assert.equal(product.sku, "S3606");
+});
+
+test("catalog pages without a source style leave the public SKU empty", () => {
+  const product = mapCmsProduct({
+    productCode: "4377",
+    name: "Custom Baseball Cap Manufacturer",
+    slug: "custom-baseball-cap-manufacturer",
+  });
+
+  assert.equal(product.id, "4377");
+  assert.equal(product.sku, undefined);
 });
 
 test("a missing cover image falls back to the first gallery image", () => {

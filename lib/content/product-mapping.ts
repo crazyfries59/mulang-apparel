@@ -1,4 +1,4 @@
-import type { Attributes, Intro, Product } from "@/app/(site)/products/data";
+import { getProductSku, type Attributes, type Intro, type Product } from "@/app/(site)/products/data";
 import { applyGalleryOverrides, COVER_OVERRIDES } from "@/app/(site)/products/cover-overrides";
 
 const ATTR_KEYS: (keyof Attributes)[] = ["fit", "composition", "fabric", "weight", "look", "for", "occasion"];
@@ -91,6 +91,7 @@ export function mapCmsProduct(document: CmsProductDocument): Product {
 
   return {
     id: document.productCode?.trim() || "—",
+    sku: getProductSku(document.slug, document.productCode),
     name: document.name,
     cat: document.category || "t-shirts",
     sub: document.subcategory || "",

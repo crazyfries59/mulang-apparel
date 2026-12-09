@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Product } from "@/app/(site)/products/data";
+import { nameWithoutSku, type Product } from "@/app/(site)/products/data";
 
 /**
  * Shared layout for the category landing pages (/t-shirt-manufacturer,
@@ -353,9 +353,11 @@ export default function CategoryLanding({
                 ) : null}
               </div>
               <div className="p-4">
-                <p className="text-[0.7rem] font-mono text-[#52525b]">{product.id}</p>
+                {product.sku && (
+                  <p className="text-[0.7rem] font-mono text-[#a1a1aa]">Style {product.sku}</p>
+                )}
                 <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-[#f5f5f5]">
-                  {product.name}
+                  {nameWithoutSku(product)}
                 </p>
                 <p className="mt-2 text-xs text-[#a1a1aa]">
                   MOQ {product.moq} · FOB from {product.price}
