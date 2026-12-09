@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Flag } from "./flags";
 import { currentLanguage, languageTargets } from "@/lib/i18n/language-targets";
@@ -18,8 +17,7 @@ const ITEM = "flex items-center gap-2.5 rounded-xl px-3 py-2 text-[0.72rem] font
  */
 export default function LanguageSwitcher({ className = "" }: { className?: string }) {
   const pathname = usePathname() || "/";
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);  const wrapRef = useRef<HTMLDivElement>(null);
   const targets = languageTargets(pathname);
   const current = targets.find((t) => t.code === currentLanguage(pathname)) ?? targets[0];
 
@@ -68,45 +66,46 @@ export default function LanguageSwitcher({ className = "" }: { className?: strin
         />
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.ul
-            role="listbox"
-            aria-label="Language"
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
-            className="absolute right-0 top-full z-50 mt-2 w-[9.75rem] origin-top-right rounded-2xl border border-white/10 bg-[#0f0f0f] p-1.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)]"
-          >
-            {targets.map((target) => {
-              const active = target.code === current.code;
-              return (
-                <li key={target.code} role="option" aria-selected={active}>
-                  {active ? (
-                    <span className={`${ITEM} text-violet-300`}>
-                      <Flag code={target.flag} />
-                      {target.label}
-                    </span>
-                  ) : (
-                    <Link
-                      href={target.href}
-                      prefetch={false}
-                      hrefLang={target.code}
-                      lang={target.code}
-                      onClick={() => setOpen(false)}
-                      className={`${ITEM} text-white/80 transition-colors hover:bg-white/6 hover:text-white`}
-                    >
-                      <Flag code={target.flag} />
-                      {target.label}
-                    </Link>
-                  )}
-                </li>
-              );
-            })}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+      {/* Mounted whether open or closed: the German and Arabic links have to be
+          in the HTML, because a click-to-open menu that only renders on click
+          hides every internal link to the translated pages from a crawler. */}
+      <ul
+        role="listbox"
+        aria-label="Language"
+        aria-hidden={!open}
+        className={`absolute right-0 top-full z-50 mt-2 w-[9.75rem] origin-top-right rounded-2xl border border-white/10 bg-[#0f0f0f] p-1.5 shadow-[0_20px_60px_rgba(0,0,0,0.65)] transition-[opacity,transform,visibility] duration-150 ${
+          open
+            ? "visible translate-y-0 opacity-100"
+            : "invisible pointer-events-none -translate-y-1 opacity-0"
+        }`}
+      >
+        {targets.map((target) => {
+          const active = target.code === current.code;
+          return (
+            <li key={target.code} role="option" aria-selected={active}>
+              {active ? (
+                <span className={`${ITEM} text-violet-300`}>
+                  <Flag code={target.flag} />
+                  {target.label}
+                </span>
+              ) : (
+                <Link
+                  href={target.href}
+                  prefetch={false}
+                  hrefLang={target.code}
+                  lang={target.code}
+                  tabIndex={open ? undefined : -1}
+                  onClick={() => setOpen(false)}
+                  className={`${ITEM} text-white/80 transition-colors hover:bg-white/6 hover:text-white`}
+                >
+                  <Flag code={target.flag} />
+                  {target.label}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
