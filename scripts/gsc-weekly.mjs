@@ -29,14 +29,24 @@ import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, dirname } from "node:path";
 
-const KEY_FILE =
-  process.env.GSC_KEY_FILE ?? join(homedir(), ".config", "mulang", "gsc-service-account.json");
+/* Two credential shapes work: a service-account JSON sign its own RS256 JWT,
+   and the gcloud user credential carries a refresh token. The user token is
+   preferred because Search Console refuses to accept a service account as a
+   property user — it answers "cannot find email address". */
+const CREDENTIAL_CANDIDATES = [
+  process.env.GSC_KEY_FILE,
+  join(homedir(), ".config", "mulang", "gsc-service-account.json"),
+  join(homedir(), ".config", "gcloud", "application_default_credentials.json"),
+].filter(Boolean);
 
 /* Both properties: ours, and the reference site — the account has read access to
-   it, and comparing the two is the whole point of the exercise. */
+   it, and comparing the two is the whole point of the exercise. The site string
+   is resolved from the live property list rather than assumed, because whether
+   a property is "sc-domain:host" or "https://host/" depends on how it was
+   created, and a wrong string returns 403 instead of an empty result. */
 const TARGETS = [
-  { name: "mulangapparel", site: "sc-domain:mulangapparel.com" },
-  { name: "potatoapparel", site: "sc-domain:potatoapparel.com" },
+  { name: "mulangapparel", host: "mulangapparel.com" },
+  { name: "potatoapparel", host: "potatoapparel.com" },
 ];
 
 const OUT_ROOT = join(
@@ -64,7 +74,43 @@ const daysAgo = (n) => {
 const b64url = (input) =>
   Buffer.from(input).toString("base64").replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
+/* Search Console rejects Application Default Credentials that arrive without a
+   quota project. The header is only valid for delegated user tokens. */
+let quotaProject = null;
+const authHeaders = (token) => ({
+  Authorization: `Bearer ${token}`,
+  ...(quotaProject ? { "x-goog-user-project": quotaProject } : {}),
+});
+
+async function loadCredential() {
+  const found = [];
+  for (const path of CREDENTIAL_CANDIDATES) {
+    if (existsSync(path)) {
+      found.push({ path, key: JSON.parse(await readFile(path, "utf8")) });
+    }
+  }
+  return found.find((entry) => entry.key.type === "authorized_user") ?? found[0] ?? null;
+}
+
 async function accessToken(key) {
+  if (key.type === "authorized_user") {
+    const response = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: key.client_id,
+        client_secret: key.client_secret,
+        refresh_token: key.refresh_token,
+      }),
+    });
+    const body = await response.json();
+    if (!response.ok) {
+      throw new Error(`token refresh failed: ${body.error_description ?? JSON.stringify(body)}`);
+    }
+    return body.access_token;
+  }
+
   const now = Math.floor(Date.now() / 1000);
   const header = b64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = b64url(
@@ -99,11 +145,33 @@ async function accessToken(key) {
   return body.access_token;
 }
 
+/** Picks the property that matches a host, in whichever form it was created. */
+async function resolveSite(token, host) {
+  const response = await fetch("https://searchconsole.googleapis.com/webmasters/v3/sites", {
+    headers: authHeaders(token),
+  });
+  if (!response.ok) throw new Error(`sites list ${response.status}`);
+  const body = await response.json();
+  const sites = (body.siteEntry ?? []).map((entry) => entry.siteUrl);
+  const candidates = [
+    `sc-domain:${host}`,
+    `https://www.${host}/`,
+    `https://${host}/`,
+  ];
+  const match = candidates.find((candidate) => sites.includes(candidate));
+  if (!match) {
+    throw new Error(
+      `kein Zugriff auf ${host}. Sichtbare Properties: ${sites.join(", ") || "(keine)"}`,
+    );
+  }
+  return match;
+}
+
 async function query(token, site, body) {
   const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
   const response = await fetch(url, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -116,7 +184,7 @@ async function query(token, site, body) {
 async function inspect(token, site, url) {
   const response = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { ...authHeaders(token), "Content-Type": "application/json" },
     body: JSON.stringify({ inspectionUrl: url, siteUrl: site, languageCode: "en" }),
   });
   if (!response.ok) return { url, state: `HTTP ${response.status}` };
@@ -180,26 +248,24 @@ async function performance(token, site, startDate, endDate) {
 }
 
 async function main() {
-  if (!existsSync(KEY_FILE)) {
+  const credential = await loadCredential();
+  if (!credential) {
     console.error(
       [
-        `Kein Service-Account-Schlüssel gefunden: ${KEY_FILE}`,
+        "找不到任何 Google 凭证，试过以下几处：",
+        ...CREDENTIAL_CANDIDATES.map((path) => `  ${path}`),
         "",
-        "Einmalige Einrichtung:",
-        "  1. console.cloud.google.com → neues Projekt",
-        '  2. "Google Search Console API" aktivieren',
-        "  3. Dienstkonto anlegen → Schlüssel → JSON herunterladen → als",
-        `     ${KEY_FILE} ablegen`,
-        "  4. Search Console → Einstellungen → Nutzer → client_email als",
-        '     "Vollständig" hinzufügen',
+        "配置方法：gcloud auth application-default login \\",
+        "  --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/webmasters.readonly",
         "",
-        "Ohne Schlüssel bricht das Skript hier ab, statt stillschweigend nichts zu tun.",
+        "没有凭证就取不到任何数据，脚本直接退出，不会静默返回空结果。",
       ].join("\n"),
     );
     process.exit(2);
   }
 
-  const key = JSON.parse(await readFile(KEY_FILE, "utf8"));
+  const { key } = credential;
+  quotaProject = key.type === "authorized_user" ? (key.quota_project_id ?? null) : null;
   const token = await accessToken(key);
 
   const endDate = isoDay(daysAgo(1));
@@ -215,9 +281,11 @@ async function main() {
 
   for (const target of TARGETS) {
     try {
+      target.site = await resolveSite(token, target.host);
       const current = await performance(token, target.site, startDate, endDate);
       const previous = await performance(token, target.site, prevStart, prevEnd);
       report[target.name] = {
+        site: target.site,
         current,
         previous,
         delta: {
