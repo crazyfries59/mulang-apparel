@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     name: p.name,
     url: `${SITE_URL}/products/${p.slug}`,
     brand: { "@type": "Brand", name: "Mulang Apparel" },
-    sku: p.id !== "—" ? p.id.replace(/^#/, "") : undefined,
+    sku: p.sku,
     image: p.img ? [new URL(p.img, SITE_URL).toString()] : undefined,
     description: buildProductSpecLine(p) || buildProductDescription(p),
     ...(Number.isFinite(numericPrice) && numericPrice > 0
