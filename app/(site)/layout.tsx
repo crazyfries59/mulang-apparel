@@ -1,26 +1,14 @@
-// Fonts: Playfair Display (serif headings) + Inter (body)
+// Fonts: Playfair Display (serif headings) + Inter (body).
+// Declared in ./fonts.css and self-hosted from public/fonts. next/font/google
+// downloads at build time, which made every deploy depend on the build host
+// reaching Google — one outage and the release fails with a font error.
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
 import WhatsAppFloat from "@/components/WhatsAppFloat";
 import { SITE_URL } from "@/lib/site";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
 
 const OG_IMAGE = "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=1200&q=85";
 
@@ -99,7 +87,7 @@ export default function RootLayout({
 
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} ${playfair.variable} min-h-screen flex flex-col`}>
+      <body className="min-h-screen flex flex-col">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
