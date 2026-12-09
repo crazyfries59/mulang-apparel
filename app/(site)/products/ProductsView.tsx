@@ -80,7 +80,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
   /* Multi-dimensional filters are client-side only (option A): they never
      touch the URL, so no new indexable paths, no canonical/sitemap changes. */
   const [selectedAttrs, setSelectedAttrs] = useState<Partial<Record<FilterKey, string>>>({});
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   /* Options are scoped to the active category, so each category shows only the
      specs that actually exist in it (e.g. Hoodies -> Fleece / French Terry). */
@@ -122,7 +122,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
     <>
       {/* ── Page header ── */}
       <section className="pt-32 pb-8 px-6 border-b border-white/5">
-        <div className="container max-w-[1280px] mx-auto">
+        <div className="container max-w-[1180px] mx-auto">
           <AnimatedSection>
             <p className="label mb-3">What We Make</p>
             <h1 className="font-display-serif text-white text-[clamp(2.2rem,5vw,4rem)] leading-none">
@@ -149,7 +149,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
       </section>
 
       <section className="px-6 py-8 pb-24">
-        <div className="container max-w-[1280px] mx-auto flex flex-col lg:flex-row gap-8">
+        <div className="container max-w-[1180px] mx-auto flex flex-col lg:flex-row gap-8">
 
           {/* ── Sidebar (desktop) ── */}
           <CategorySidebar products={products} activeCat={activeCat} />

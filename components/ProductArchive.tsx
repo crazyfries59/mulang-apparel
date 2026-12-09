@@ -81,7 +81,7 @@ export default function ProductArchive({
       {page < totalPages && <link rel="next" href={`${SITE_URL}${archivePageHref(archive, page + 1)}`} />}
 
       <section className="border-b border-white/5 px-6 pb-8 pt-32">
-        <div className="container mx-auto max-w-[1280px]">
+        <div className="container mx-auto max-w-[1180px]">
           <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-[0.7rem] text-white/30">
             <Link href="/" className="transition-colors hover:text-white/60">Home</Link>
             <span>/</span>
@@ -91,15 +91,14 @@ export default function ProductArchive({
           </nav>
 
           <p className="label mb-3">What We Make</p>
-          <h1 className="font-display-serif text-[clamp(2.2rem,5vw,4rem)] leading-none text-white">
+          <h1 className="font-display-serif text-[clamp(2.1rem,4.4vw,3.4rem)] leading-none text-white">
             {archive.h1}
           </h1>
 
-          <div className="mt-6 max-w-3xl space-y-4 text-sm leading-relaxed text-white/50">
-            {archive.intro.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-            ))}
-          </div>
+          {/* One lead sentence above the shelf, the rest of the copy sits under
+              the grid. The catalogue should open on products, not on prose —
+              the words still ship in the HTML for crawlers either way. */}
+          <p className="mt-5 max-w-2xl text-[0.95rem] leading-relaxed text-white/50">{archive.intro[0]}</p>
 
           {archive.subs.length > 1 && (
             <ul className="mt-7 flex flex-wrap gap-2">
@@ -119,7 +118,7 @@ export default function ProductArchive({
       </section>
 
       <section className="px-6 py-10 pb-24">
-        <div className="container mx-auto flex max-w-[1280px] flex-col gap-8 lg:flex-row">
+        <div className="container mx-auto flex max-w-[1180px] flex-col gap-8 lg:flex-row">
           <CategorySidebar products={products} activeCat={archive.slug} />
 
           <div className="min-w-0 flex-1">
@@ -131,7 +130,18 @@ export default function ProductArchive({
             basePath={archive.path}
           />
 
-          <div className="mt-14 grid gap-6 border-t border-white/[0.07] pt-8 md:grid-cols-2">
+          {archive.intro.length > 1 && (
+            <div className="mt-14 border-t border-white/[0.07] pt-8">
+              <p className="label mb-3">About this range</p>
+              <div className="max-w-3xl space-y-3 text-[0.82rem] leading-relaxed text-white/45">
+                {archive.intro.slice(1).map((paragraph) => (
+                  <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="mt-10 grid gap-6 border-t border-white/[0.07] pt-8 md:grid-cols-2">
             {archive.landing && (
               <div>
                 <p className="label mb-3">How we make it</p>

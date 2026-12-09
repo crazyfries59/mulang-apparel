@@ -47,7 +47,7 @@ export default function CategorySidebar({
   };
 
   return (
-    <aside className="hidden w-56 flex-shrink-0 lg:block">
+    <aside className="hidden w-52 flex-shrink-0 lg:block">
       <div className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
         <p className="label mb-4">Categories</p>
         {row("all", "All Products", products.length)}

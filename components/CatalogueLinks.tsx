@@ -70,7 +70,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
 
   return (
     <section className="border-t border-white/5 px-6 pb-24 pt-12">
-      <div className="container mx-auto max-w-[1280px]">
+      <div className="container mx-auto max-w-[1180px]">
         <h2 className="label mb-3">Browse by category</h2>
         <p className="max-w-2xl text-sm leading-relaxed text-white/45">
           {products.length} ready-to-customize styles across {CATEGORIES.length} categories. Pick a shelf, or go

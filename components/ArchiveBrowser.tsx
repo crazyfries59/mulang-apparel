@@ -38,7 +38,7 @@ export default function ArchiveBrowser({
 }) {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Partial<Record<FilterKey, string>>>({});
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const options = useMemo(() => buildAttrOptions(products), [products]);
 
