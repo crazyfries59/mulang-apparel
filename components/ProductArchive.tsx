@@ -6,6 +6,7 @@ import { SITE_URL } from "@/lib/site";
 import CategorySidebar from "@/components/CategorySidebar";
 import ArchiveBrowser from "@/components/ArchiveBrowser";
 import { oversizedFirst, toBrowseProduct } from "@/lib/products/specs";
+import { alternatesFor } from "@/lib/i18n/locales";
 import {
   ARCHIVE_PAGE_SIZE,
   CATEGORY_ARCHIVES,
@@ -20,7 +21,14 @@ export function buildArchiveMetadata(archive: ArchiveConfig, page: number): Meta
   return {
     title: { absolute: isFirst ? archive.title : `${archive.title} — Page ${page}` },
     description: archive.description,
-    alternates: { canonical },
+    /* Page 1 is the twin of the German and Arabic shelves. Later pages are not:
+       those languages list the whole category on one page, so /page/2 has no
+       equivalent there and declaring one would point at a 404. An asymmetric
+       cluster is discarded whole, which is why page 1 has to carry all three. */
+    alternates: {
+      canonical,
+      ...(isFirst ? { languages: alternatesFor(canonical) } : {}),
+    },
     openGraph: {
       title: archive.title,
       description: archive.description,

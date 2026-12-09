@@ -25,6 +25,12 @@ const isLandingPath = (path: string): path is LandingPath =>
    page here only when its wording really changed. */
 const COPY_UPDATED = "2026-12-09";
 
+/* The day the German and Arabic category shelves went live. They carry a newer
+   date than COPY_UPDATED because they are new URLs, not changed ones: a lastmod
+   that moves without the page changing is what teaches Google to ignore the
+   field. */
+const SHELF_ADDED = "2026-12-10";
+
 const STATIC_ROUTES = [
   { path: "", priority: 1, changeFrequency: "weekly" as const, updated: COPY_UPDATED },
   { path: "/products", priority: 0.9, changeFrequency: "weekly" as const, updated: COPY_UPDATED },
@@ -168,15 +174,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   /* The three shelves big enough to own a page — 145 t-shirts, 73 hoodies and
-     67 trousers, 86% of the line — now have real archive URLs with server-
-     rendered cards and pagination. Only page 1 is listed; later pages are
-     reached from the pagination links and would only dilute the queue. */
-  const archiveEntries: MetadataRoute.Sitemap = CATEGORY_ARCHIVES.map((archive) => ({
-    url: `${SITE_URL}${archive.path}`,
-    lastModified: COPY_UPDATED,
-    changeFrequency: "weekly" as const,
-    priority: 0.9,
-  }));
+     67 trousers, 86% of the line — exist in all three languages since the
+     German and Arabic route groups build them too. English page 1 is listed
+     with the full cluster; later pages are reached from the pagination links and
+     would only dilute the queue. */
+  const archiveEntries: MetadataRoute.Sitemap = CATEGORY_ARCHIVES.flatMap((archive) => {
+    const languages = alternatesFor(archive.path);
+    const english: MetadataRoute.Sitemap = [
+      {
+        url: `${SITE_URL}${archive.path}`,
+        lastModified: COPY_UPDATED,
+        changeFrequency: "weekly" as const,
+        priority: 0.9,
+        alternates: { languages },
+      },
+    ];
+    const translated: MetadataRoute.Sitemap = TRANSLATED_LOCALES.map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, archive.path)}`,
+      lastModified: SHELF_ADDED,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+      alternates: { languages },
+    }));
+    return [...english, ...translated];
+  });
 
   return [
     ...staticEntries,
