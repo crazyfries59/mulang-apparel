@@ -6,8 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { CATEGORIES } from "@/app/(site)/products/data";
 import { categoryHref } from "@/lib/seo/category-href";
-import { arabicPathFor } from "@/lib/i18n/pilot-routes";
-import { germanPathFor } from "@/lib/i18n/switch-paths";
+import LanguageSwitcher, { LanguagePills } from "./LanguageSwitcher";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, Search, MessageCircle, ChevronDown, ArrowRight } from "lucide-react";
 
@@ -65,8 +64,6 @@ export default function Navbar() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeProductCat, setProductCat] = useState("t-shirts");
   const pathname                  = usePathname();
-  const arabicPath                = arabicPathFor(pathname);
-  const germanPath                = germanPathFor(pathname);
   const isServiceDetail           = ["/global-shipping", "/labels-tags-packaging"].includes(pathname);
   const router                    = useRouter();
   const navRef                    = useRef<HTMLElement>(null);
@@ -325,18 +322,7 @@ export default function Navbar() {
 
           {/* ── Right Controls ── */}
           <div className="flex items-center gap-2 flex-shrink-0">
-            {germanPath && (
-              <Link href={germanPath} prefetch={false} hrefLang="de" lang="de"
-                className="hidden whitespace-nowrap rounded-full border border-white/15 px-2.5 py-2 text-xs text-white/85 hover:border-violet-400 hover:text-white lg:inline-flex">
-                DE
-              </Link>
-            )}
-            {arabicPath && (
-              <Link href={arabicPath} prefetch={false} hrefLang="ar" lang="ar" dir="rtl"
-                className="hidden whitespace-nowrap rounded-full border border-white/15 px-2.5 py-2 text-xs text-white/85 hover:border-violet-400 hover:text-white lg:inline-flex">
-                العربية
-              </Link>
-            )}
+            <LanguageSwitcher className="hidden lg:block" />
             <button onClick={() => setSearch(!searchOpen)} aria-label="Search"
               className="flex w-8 h-8 items-center justify-center rounded-full border border-white/10 text-white/40 hover:text-white hover:border-white/25 transition-colors">
               <Search size={13} />
@@ -387,18 +373,7 @@ export default function Navbar() {
             </div>
 
             <nav className="flex-1 overflow-y-auto px-6 py-6">
-              {germanPath && (
-                <Link href={germanPath} prefetch={false} hrefLang="de" lang="de" onClick={() => setMobile(false)}
-                  className="mb-3 mr-2 inline-flex rounded-full border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:border-violet-400">
-                  Deutsch
-                </Link>
-              )}
-              {arabicPath && (
-                <Link href={arabicPath} prefetch={false} hrefLang="ar" lang="ar" dir="rtl" onClick={() => setMobile(false)}
-                  className="mb-3 inline-flex rounded-full border border-violet-500/40 px-4 py-2 text-sm text-violet-300 hover:border-violet-400">
-                  العربية
-                </Link>
-              )}
+              <LanguagePills onNavigate={() => setMobile(false)} />
               {NAV.map(({ href, label }, i) => (
                 <motion.div key={href}
                   initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }}
