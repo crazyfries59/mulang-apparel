@@ -33,6 +33,10 @@ const LANDING_LOCALES: Record<LandingPath, Locale[]> = {
 
 export const localesForLanding = (path: LandingPath): Locale[] => LANDING_LOCALES[path];
 
+/** Narrows an arbitrary route to a landing path, for callers that hold a string. */
+export const isLandingPath = (path: string): path is LandingPath =>
+  (LANDING_PATHS as readonly string[]).includes(path);
+
 /** hreflang + canonical for one landing page, identical from every language. */
 export const landingAlternates = (path: LandingPath, canonical: string) => ({
   canonical,

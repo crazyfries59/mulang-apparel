@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { APPAREL_ORDER_TERMS as terms } from "@/lib/content/apparel-order-terms";
-import { pilotAlternates, type PilotEnglishPath } from "@/lib/i18n/pilot-routes";
+import { ARABIC_PATHS, pilotAlternates, type PilotEnglishPath } from "@/lib/i18n/pilot-routes";
+import { isLandingPath, landingAlternates } from "@/lib/i18n/landing-pages";
 
 type Picture = { src: string; alt: string };
 type ArabicLink = { path: PilotEnglishPath; label: string };
@@ -172,7 +173,13 @@ export const CONTACT: ArabicMetadata = {
 };
 
 export function arabicMetadata(page: ArabicMetadata): Metadata {
-  const alternates = pilotAlternates(page.path, "ar");
+  /* The five category landings are shared with the English and German sites, so
+     they are annotated from the one map all three read. A page that declares an
+     English sibling while the English page also declares German has to declare
+     German itself — a half-declared cluster is dropped, not half-credited. */
+  const alternates = isLandingPath(page.path)
+    ? landingAlternates(page.path, ARABIC_PATHS[page.path])
+    : pilotAlternates(page.path, "ar");
   return {
     title: page.title,
     description: page.description,
