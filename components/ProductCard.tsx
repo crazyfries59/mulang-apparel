@@ -18,9 +18,12 @@ const badgeColor = (badge: string) =>
 export default function ProductCard({
   product,
   sizes = "(max-width: 767px) 50vw, 33vw",
+  hrefBase = "/products",
 }: {
   product: BrowseProduct;
   sizes?: string;
+  /** Locale-aware detail path prefix. English pages leave it at the default. */
+  hrefBase?: string;
 }) {
   /* The five headwear pages have no style number, and their derived id reads
      "#Custom" — better to print nothing than a non-code. */
@@ -29,7 +32,7 @@ export default function ProductCard({
 
   return (
     <Link
-      href={`/products/${product.slug}`}
+      href={`${hrefBase}/${product.slug}`}
       className="group block overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.03] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.12] hover:shadow-[0_10px_34px_rgba(0,0,0,0.45)]"
     >
       <div className="relative aspect-[4/5] overflow-hidden bg-[#151515]">

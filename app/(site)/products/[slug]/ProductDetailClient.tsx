@@ -12,6 +12,8 @@ import {
 import { catLabel, nameWithoutSku, type Product } from "../data";
 import { landingForCategory } from "@/lib/seo/category-landing";
 import { productNarrative } from "@/lib/seo/product-narrative";
+import { PRODUCT_DETAIL_UI } from "@/lib/i18n/ui/product-detail";
+import { localePath, type SiteLocale } from "@/lib/i18n/locales";
 
 const badgeBg = (b: string) =>
   b === "Best Seller" ? "bg-red-500" : b === "New" ? "bg-violet-500" : "bg-emerald-500";
@@ -85,11 +87,13 @@ function buildSizeChart(sizes: string[], bottom: boolean) {
   };
 }
 
-export default function ProductDetailPage({ product: p, relatedProducts }: {
+export default function ProductDetailPage({ product: p, relatedProducts, locale = "en" }: {
   product: Product;
   relatedProducts: Product[];
+  locale?: SiteLocale;
 }) {
   const [active, setActive] = useState(0);
+  const ui = PRODUCT_DETAIL_UI[locale] ?? PRODUCT_DETAIL_UI.en;
 
   const inquiryName = p.sku ? `${nameWithoutSku(p)} (${p.sku})` : p.name;
   const gallery = p.gallery?.length ? p.gallery : p.img ? [p.img] : [];
@@ -99,20 +103,20 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
   /* Three paragraphs generated from this record's own weight, category, MOQ and
      lead time. Without them the 331 pages differ only by SKU, photo and GSM,
      which is what got them classified as near-duplicates. */
-  const narrative = productNarrative(p);
+  const narrative = productNarrative(p, locale);
   const cleanedSizes = cleanSizes(sizes);
   const categoryLanding = landingForCategory(p.cat);
   const chart = cleanedSizes.length ? buildSizeChart(cleanedSizes, isBottom(p.cat, p.sub)) : null;
 
   // Introduction rows (mirrors Hongyu's per-product introduction block)
   const introRows: { label: string; value?: string }[] = [
-    { label: "Feature",            value: intro.Feature },
-    { label: "Size",               value: intro.Size || p.sizes || sizes.join(", ") },
-    { label: "Material",           value: intro.Material || p.fabric },
-    { label: "Weight",             value: intro.Weight || (p.gsm !== "—" ? p.gsm : undefined) },
-    { label: "Blank",              value: intro.Blank || `MOQ ${p.moq} mix style, color and sizes.` },
-    { label: "Logo customization", value: intro["Logo customization"] || `MOQ ${p.moq}, change private label, printing logo.` },
-    { label: "Clothing customize", value: intro["Clothing Customize"] || "MOQ 100 pcs per style per color (4 sizes). Full cut & sew to your spec." },
+    { label: ui.introLabels.feature,   value: intro.Feature },
+    { label: ui.introLabels.size,      value: intro.Size || p.sizes || sizes.join(", ") },
+    { label: ui.introLabels.material,  value: intro.Material || p.fabric },
+    { label: ui.introLabels.weight,    value: intro.Weight || (p.gsm !== "—" ? p.gsm : undefined) },
+    { label: ui.introLabels.blank,     value: intro.Blank || ui.introValues.blank(p.moq) },
+    { label: ui.introLabels.logo,      value: intro["Logo customization"] || ui.introValues.logo(p.moq) },
+    { label: ui.introLabels.clothing,  value: intro["Clothing Customize"] || ui.introValues.clothing },
   ].filter(r => r.value);
 
   return (
@@ -121,11 +125,11 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
 
         {/* breadcrumb */}
         <nav className="flex items-center gap-1.5 text-xs text-white/35 mb-5 flex-wrap">
-          <Link href="/" className="hover:text-white transition-colors">Home</Link>
+          <Link href={localePath(locale, "/")} className="hover:text-white transition-colors">{ui.home}</Link>
           <ChevronRight size={12} />
-          <Link href="/products" className="hover:text-white transition-colors">Products</Link>
+          <Link href={localePath(locale, "/products")} className="hover:text-white transition-colors">{ui.products}</Link>
           <ChevronRight size={12} />
-          <Link href={`/products?cat=${p.cat}`} className="hover:text-white transition-colors">{catLabel(p.cat)}</Link>
+          <Link href={`${localePath(locale, "/products")}?cat=${p.cat}`} className="hover:text-white transition-colors">{catLabel(p.cat)}</Link>
           <ChevronRight size={12} />
           <span className="text-white/55 truncate max-w-[40vw]">{p.name}</span>
         </nav>
@@ -134,7 +138,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         <div className="border border-white/10 rounded-xl px-6 py-5 mb-8">
           {p.sku && (
             <p className="text-[0.62rem] font-semibold uppercase tracking-[0.2em] text-violet-400/80 mb-1.5">
-              Style {p.sku}
+              {ui.stylePrefix} {p.sku}
             </p>
           )}
           <h1 className="font-display-serif text-white text-[clamp(1.3rem,2.4vw,2rem)] leading-tight">
@@ -180,12 +184,12 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
           <div className="rounded-2xl border border-white/10 bg-[#0e0e10] p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/8">
               <div>
-                <p className="label mb-2">Introduction</p>
+                <p className="label mb-2">{ui.introduction}</p>
                 <p className="text-white/80 text-sm leading-relaxed">{p.name}</p>
-                <p className="text-white/35 text-xs mt-1">Price is for blank items only and does not include shipping.</p>
+                <p className="text-white/35 text-xs mt-1">{ui.priceNote}</p>
               </div>
               <p className="gradient-text font-display-serif text-3xl leading-none whitespace-nowrap">
-                {p.price}<span className="text-xs text-white/30 font-sans ml-1">/ pc</span>
+                {p.price}<span className="text-xs text-white/30 font-sans ml-1">{ui.perPiece}</span>
               </p>
             </div>
 
@@ -200,38 +204,38 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
 
             <div className="flex flex-wrap gap-x-8 gap-y-2 py-4 border-y border-white/8 text-sm">
               {hasValue(p.gsm) && (
-                <span><span className="text-violet-400 font-semibold">Weight</span> <span className="text-white/60 ml-1">{p.gsm}</span></span>
+                <span><span className="text-violet-400 font-semibold">{ui.weight}</span> <span className="text-white/60 ml-1">{p.gsm}</span></span>
               )}
               {hasValue(p.moq) && (
-                <span><span className="text-violet-400 font-semibold">MOQ</span> <span className="text-white/60 ml-1">{p.moq}</span></span>
+                <span><span className="text-violet-400 font-semibold">{ui.moq}</span> <span className="text-white/60 ml-1">{p.moq}</span></span>
               )}
               {hasValue(p.lead) && (
-                <span><span className="text-violet-400 font-semibold">Lead</span> <span className="text-white/60 ml-1">{p.lead}</span></span>
+                <span><span className="text-violet-400 font-semibold">{ui.lead}</span> <span className="text-white/60 ml-1">{p.lead}</span></span>
               )}
             </div>
 
             <p className="text-white/45 text-sm mt-4 mb-6">
-              Looking to produce your own?{" "}
+              {ui.producePrompt}{" "}
               <Link
-                href={categoryLanding?.path ?? "/contact"}
+                href={localePath(locale, categoryLanding?.path ?? "/contact")}
                 className="text-violet-400 hover:text-violet-300 font-medium"
               >
-                {categoryLanding?.keyword ?? `${catLabel(p.cat)} manufacturer`}
+                {categoryLanding?.keyword ?? `${catLabel(p.cat)} ${ui.manufacturerSuffix}`}
               </Link>
-              {" "}— low MOQ, full OEM / ODM.
+              {" "}{ui.produceTail}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
-                <Link href={`/contact?product=${encodeURIComponent(p.slug)}`} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-violet-600 to-pink-500 text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] transition-shadow">
-                <Send size={14} /> Inquiry Now
+                <Link href={`${localePath(locale, "/contact")}?product=${encodeURIComponent(p.slug)}`} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-violet-600 to-pink-500 text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:shadow-[0_0_30px_rgba(139,92,246,0.5)] transition-shadow">
+                <Send size={14} /> {ui.inquiryNow}
               </Link>
-                <Link href={`/contact?product=${encodeURIComponent(p.slug)}`} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white/8 border border-white/12 text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:bg-white/14 transition-colors">
-                <FileText size={14} /> Request Sample
+                <Link href={`${localePath(locale, "/contact")}?product=${encodeURIComponent(p.slug)}`} className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-white/8 border border-white/12 text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:bg-white/14 transition-colors">
+                <FileText size={14} /> {ui.requestSample}
               </Link>
-              <a href={`https://wa.me/8615986213212?text=${encodeURIComponent(`Hi! I'm interested in ${inquiryName}. Can you send more details?`)}`}
+              <a href={`https://wa.me/8615986213212?text=${encodeURIComponent(ui.whatsappMessage(inquiryName))}`}
                 target="_blank" rel="noopener noreferrer"
                 className="flex-1 flex items-center justify-center gap-2 py-3.5 bg-[#25D366] text-white text-[0.67rem] font-bold tracking-wider uppercase rounded-full hover:opacity-90 transition-opacity">
-                <MessageCircle size={14} /> WhatsApp
+                <MessageCircle size={14} /> {ui.whatsapp}
               </a>
             </div>
           </div>
@@ -242,7 +246,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
           <p className="font-display-serif text-white text-3xl tracking-tight">
             MULANG <span className="gradient-text">APPAREL</span>
           </p>
-          <p className="text-white/40 text-xs tracking-[0.3em] uppercase mt-2">Custom Clothing Manufacturer · Guangzhou, China</p>
+          <p className="text-white/40 text-xs tracking-[0.3em] uppercase mt-2">{ui.bannerSubtitle}</p>
           {gallery[1] && (
             <div className="relative w-full max-w-sm mx-auto aspect-square mt-7 rounded-xl overflow-hidden bg-[#141414]">
               <Image src={gallery[1]} alt={`${p.name} lineup`} fill className="object-contain" sizes="384px" />
@@ -251,14 +255,14 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         </div>
 
         {/* ── SIZE & SPECIFICATION ── */}
-        <SectionHeader icon={<Ruler size={16} />} title="Size Information" />
+        <SectionHeader icon={<Ruler size={16} />} title={ui.sizeInformation} />
         <div className="grid md:grid-cols-2 gap-6 mb-6">
           <div className="rounded-2xl border border-white/10 bg-[#0e0e10] p-6 space-y-4">
-            {p.sku && <SpecLine k="SKU" v={p.sku} />}
-            {hasValue(p.gsm) && <SpecLine k="Thickness" v={p.gsm} />}
-            {hasValue(intro.Material || p.fabric) && <SpecLine k="Fabric" v={intro.Material || p.fabric} />}
+            {p.sku && <SpecLine k={ui.sku} v={p.sku} />}
+            {hasValue(p.gsm) && <SpecLine k={ui.thickness} v={p.gsm} />}
+            {hasValue(intro.Material || p.fabric) && <SpecLine k={ui.fabric} v={intro.Material || p.fabric} />}
             <div>
-              <p className="text-white font-semibold text-sm mb-2">Available Sizes</p>
+              <p className="text-white font-semibold text-sm mb-2">{ui.availableSizes}</p>
               {cleanedSizes.length ? (
                 <div className="flex flex-wrap gap-2">
                   {cleanedSizes.map(s => (
@@ -266,18 +270,18 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
                   ))}
                 </div>
               ) : (
-                <p className="text-white/55 text-xs leading-relaxed">{intro.Size || "Custom sizing to your spec — adult & kids."}</p>
+                <p className="text-white/55 text-xs leading-relaxed">{intro.Size || ui.customSizing}</p>
               )}
             </div>
           </div>
           <div className="rounded-2xl border border-white/10 bg-[#0e0e10] p-6">
-            <p className="text-white font-semibold text-sm mb-3">Washing Instructions</p>
+            <p className="text-white font-semibold text-sm mb-3">{ui.washingInstructions}</p>
             <div className="grid grid-cols-2 gap-3">
               {[
-                { icon: <Droplets size={16} />, t: "Machine wash cold" },
-                { icon: <Sun size={16} />,      t: "Do not bleach" },
-                { icon: <Wind size={16} />,     t: "Tumble dry low" },
-                { icon: <Shirt size={16} />,    t: "Warm iron if needed" },
+                { icon: <Droplets size={16} />, t: ui.washCold },
+                { icon: <Sun size={16} />,      t: ui.noBleach },
+                { icon: <Wind size={16} />,     t: ui.tumbleLow },
+                { icon: <Shirt size={16} />,    t: ui.warmIron },
               ].map(w => (
                 <div key={w.t} className="flex items-center gap-2.5 rounded-lg bg-white/[0.03] border border-white/8 px-3 py-2.5">
                   <span className="text-violet-400">{w.icon}</span>
@@ -286,8 +290,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
               ))}
             </div>
             <p className="text-white/35 text-xs mt-4 leading-relaxed">
-              Manual measurements may vary by 1–3 cm. Detailed size chart (length / bust / shoulder / sleeve)
-              is provided with your quotation.
+              {ui.measurementNote}
             </p>
           </div>
         </div>
@@ -296,14 +299,14 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         {chart && (
           <div className="rounded-2xl border border-white/10 bg-[#0e0e10] overflow-hidden mb-6">
             <div className="flex items-center justify-between px-6 pt-5 pb-3 flex-wrap gap-2">
-              <p className="text-white font-semibold text-sm">Size Chart</p>
-              <p className="text-white/35 text-xs">Unit: cm · indicative — exact spec confirmed with your quotation</p>
+              <p className="text-white font-semibold text-sm">{ui.sizeChart}</p>
+              <p className="text-white/35 text-xs">{ui.unitNote}</p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm min-w-[440px]">
                 <thead>
                   <tr className="border-y border-white/8 text-white/45 text-xs uppercase tracking-wider">
-                    <th className="text-left font-medium px-6 py-2.5">Size</th>
+                    <th className="text-left font-medium px-6 py-2.5">{ui.size}</th>
                     {chart.cols.map(c => (
                       <th key={c} className="text-right font-medium px-6 py-2.5">{c}</th>
                     ))}
@@ -335,13 +338,9 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         </div>
 
         {/* ── CUSTOM PROCESS (MULANG branded, shared) ── */}
-        <SectionHeader icon={<Wand2 size={16} />} title="Custom Process" />
+        <SectionHeader icon={<Wand2 size={16} />} title={ui.customProcess} />
         <div className="grid sm:grid-cols-3 gap-4 mb-6">
-          {[
-            { n: "STEP 1", t: "Select color & size", d: "Choose from our stock colors and the size run you need." },
-            { n: "STEP 2", t: "Provide artwork or logo", d: "Send your design, logo or tech pack — we advise on the best method." },
-            { n: "STEP 3", t: "Confirm sample & produce", d: "Approve a pre-production sample, then we manufacture your order." },
-          ].map(s => (
+          {ui.steps.map(s => (
             <div key={s.n} className="rounded-2xl border border-white/10 bg-[#0e0e10] p-5">
               <p className="gradient-text font-display-serif text-xl mb-1">{s.n}</p>
               <p className="text-white font-semibold text-sm mb-1.5">{s.t}</p>
@@ -351,22 +350,26 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         </div>
         <div className="flex flex-wrap gap-2.5 mb-6">
           {[
-            { icon: <Tag size={13} />, t: "Private Label" },
-            { icon: <Printer size={13} />, t: "Heat Transfer Print" },
-            { icon: <Printer size={13} />, t: "Digital Print" },
-            { icon: <Sparkles size={13} />, t: "Rhinestones" },
-            { icon: <Sparkles size={13} />, t: "Flocking" },
-            { icon: <Scissors size={13} />, t: "Embroidery" },
-            { icon: <Scissors size={13} />, t: "3D Embroidery" },
-          ].map(m => (
-            <span key={m.t} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-white/65 text-xs">
-              <span className="text-violet-400">{m.icon}</span>{m.t}
-            </span>
-          ))}
+            <Tag key="tag" size={13} />,
+            <Printer key="p1" size={13} />,
+            <Printer key="p2" size={13} />,
+            <Sparkles key="s1" size={13} />,
+            <Sparkles key="s2" size={13} />,
+            <Scissors key="sc1" size={13} />,
+            <Scissors key="sc2" size={13} />,
+          ].map((icon, i) => {
+            const label = ui.capabilities[i];
+            if (!label) return null;
+            return (
+              <span key={label} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-white/65 text-xs">
+                <span className="text-violet-400">{icon}</span>{label}
+              </span>
+            );
+          })}
         </div>
 
         {/* ── PRODUCT DETAIL (real detail strip — size chart, fabric, colors) ── */}
-        <SectionHeader icon={<Shirt size={16} />} title="Product Detail" />
+        <SectionHeader icon={<Shirt size={16} />} title={ui.productDetail} />
         {details.length > 0 ? (
           <div className="max-w-[760px] mx-auto rounded-2xl overflow-hidden border border-white/10 bg-white mb-6">
             {details.map((src, i) => (
@@ -403,17 +406,17 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         )}
 
         {/* ── FRONT AND BACK DISPLAY ── */}
-        <SectionHeader icon={<Layers size={16} />} title="Front and Back Display" />
+        <SectionHeader icon={<Layers size={16} />} title={ui.frontAndBack} />
         <div className="max-w-[760px] mx-auto grid grid-cols-2 gap-4 sm:gap-6 mb-6">
           {[
-            { label: "Front", img: gallery[0] },
-            { label: "Back", img: gallery[1] || gallery[gallery.length - 1] || gallery[0] },
+            { label: ui.front, img: gallery[0] },
+            { label: ui.back, img: gallery[1] || gallery[gallery.length - 1] || gallery[0] },
           ].map(f => (
             <div key={f.label} className="relative aspect-square rounded-2xl overflow-hidden bg-[#141414] border border-white/10">
               <Image src={f.img} alt={`${p.name} ${f.label.toLowerCase()}`} fill className="object-contain" sizes="(max-width:640px) 50vw, 370px" />
               <span className="absolute top-4 left-4 bg-black/85 text-white text-[0.6rem] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase">{f.label}</span>
               <span className="absolute bottom-4 left-4 flex items-center gap-1.5 bg-gradient-to-r from-violet-600 to-pink-500 text-white text-[0.6rem] font-bold px-3 py-1.5 rounded-md tracking-wider uppercase">
-                <Printer size={11} /> Printing
+                <Printer size={11} /> {ui.printing}
               </span>
             </div>
           ))}
@@ -423,10 +426,10 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
         {relatedProducts.length > 0 && (
           <div className="mt-16">
             <div className="flex items-center justify-between gap-4 mb-6">
-              <p className="label">More in {catLabel(p.cat)}</p>
+              <p className="label">{ui.moreIn(catLabel(p.cat))}</p>
               {categoryLanding && (
                 <Link
-                  href={categoryLanding.path}
+                  href={localePath(locale, categoryLanding.path)}
                   className="flex items-center gap-1 text-[0.66rem] font-bold tracking-wider uppercase text-violet-400 hover:text-violet-300 transition-colors"
                 >
                   {categoryLanding.keyword} <ChevronRight size={10} />
@@ -435,7 +438,7 @@ export default function ProductDetailPage({ product: p, relatedProducts }: {
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
               {relatedProducts.map(r => (
-                <Link key={r.slug} href={`/products/${r.slug}`} className="group block">
+                <Link key={r.slug} href={localePath(locale, `/products/${r.slug}`)} className="group block">
                   <div className="relative aspect-square rounded-xl overflow-hidden bg-[#141414] mb-3">
                     <Image src={r.img} alt={r.name} fill className="object-contain transition-transform duration-700 group-hover:scale-105" sizes="(max-width:768px) 50vw, 280px" />
                     {r.gsm !== "—" && (

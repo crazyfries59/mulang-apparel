@@ -6,6 +6,12 @@ import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
 import { IMPORT_MARKETS } from "@/lib/content/import-guides";
 import { CATEGORY_ARCHIVES } from "@/lib/seo/category-archives";
 import { releasedProducts } from "@/lib/seo/rollout";
+import { alternatesFor } from "@/lib/i18n/locales";
+
+/* Only German pages that actually exist. Arabic keeps its own seven-page pilot
+   and is listed separately below, so neither language advertises an hreflang
+   target that 404s. */
+const GERMAN_ROUTES = ["/de", "/de/products", "/de/contact"];
 
 /* The only date that may appear as <lastmod>. It is the day this copy actually
    changed, not the day the site was built. Google keeps using a site's lastmod
@@ -39,24 +45,53 @@ const STATIC_ROUTES = [
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  /* Only the three English pages that have a German counterpart carry the
+     hreflang pair; the rest would point at a 404. */
+  const ENGLISH_WITH_GERMAN = new Set(["", "/products", "/contact"]);
+
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => ({
     url: `${SITE_URL}${route.path}`,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
     ...("updated" in route && route.updated ? { lastModified: route.updated } : {}),
+    ...(ENGLISH_WITH_GERMAN.has(route.path)
+      ? { alternates: { languages: alternatesFor(route.path || "/", ["de"]) } }
+      : {}),
   }));
 
-  /* Product detail pages are released on a schedule, ten a day, instead of all
-     at once. On 2026-11-16 266 URLs went up together and 240 came back
-     "Discovered — currently not indexed", because the crawl budget was spent on
-     a wall of template pages before any of them had earned a judgement. The
-     dates come from lib/seo/rollout-ledger.json and mean "published that day",
-     so they stay stable across rebuilds. */
-  const productEntries: MetadataRoute.Sitemap = releasedProducts().map(({ slug, lastModified }) => ({
-    url: `${SITE_URL}/products/${slug}`,
-    lastModified,
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
+  /* Each released style is listed twice — English and German — with the pair
+     cross-referenced through hreflang, which is how the reference site turns 238
+     styles into 1,190 product URLs. Arabic is left out of the cluster until its
+     product pages exist; an hreflang pointing at a 404 is worse than no cluster. */
+  const productEntries: MetadataRoute.Sitemap = releasedProducts().flatMap(({ slug, lastModified }) => {
+    const path = `/products/${slug}`;
+    const languages = alternatesFor(path, ["de"]);
+    return [
+      {
+        url: `${SITE_URL}${path}`,
+        lastModified,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+        alternates: { languages },
+      },
+      {
+        url: `${SITE_URL}/de${path}`,
+        lastModified,
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+        alternates: { languages },
+      },
+    ];
+  });
+
+  const germanEntries: MetadataRoute.Sitemap = GERMAN_ROUTES.map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: COPY_UPDATED,
+    changeFrequency: "weekly" as const,
+    priority: 0.8,
+    alternates: {
+      languages: alternatesFor(path === "/de" ? "/" : path.replace(/^\/de/, ""), ["de"]),
+    },
   }));
 
   /* The product pages used to be left out entirely. That protected the crawl
@@ -123,6 +158,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticEntries,
     ...archiveEntries,
     ...productEntries,
+    ...germanEntries,
     ...importEntries,
     ...arabicEntries,
     ...headwearEntries,
