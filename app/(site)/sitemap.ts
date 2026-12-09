@@ -146,9 +146,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   /* Pages that are also landing pages are listed by landingEntries above with a
      full hreflang cluster; listing them here as well would put the same URL in
-     the file twice and lose the cluster annotation on the second copy. */
+     the file twice and lose the cluster annotation on the second copy. The same
+     applies to the three paths that exist in all three languages: those already
+     come from translatedEntries, with a cluster this loop cannot build. */
   const arabicEntries: MetadataRoute.Sitemap = Object.entries(ARABIC_PATHS)
-    .filter(([englishPath]) => !isLandingPath(englishPath))
+    .filter(
+      ([englishPath]) =>
+        !isLandingPath(englishPath) && !TRANSLATED_PATHS.includes(englishPath),
+    )
     .map(([, path]) => ({ url: `${SITE_URL}${path}` }));
 
   /* The import guides are the only pages on the site written for a specific
