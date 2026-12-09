@@ -60,15 +60,57 @@ export type LandingConfig = {
   faqHeading: string;
 };
 
+/**
+ * The labels this layout puts on screen itself, as opposed to the copy it is
+ * handed. They stay English by default so every existing page renders exactly
+ * what it rendered before; a translated page passes its own set in.
+ */
+export type LandingUi = {
+  whatWeMake: string;
+  viewStyles: string;
+  tableWeight: string;
+  tableFabric: string;
+  tableBest: string;
+  threeWays: string;
+  twoWays: string;
+  stylePrefix: string;
+  moqFob: (moq: string, price: string) => string;
+  requestQuote: string;
+  seeSolutions: string;
+  productAlt: (name: string) => string;
+};
+
+const EN_UI: LandingUi = {
+  whatWeMake: "What We Make",
+  viewStyles: "View styles",
+  tableWeight: "Weight",
+  tableFabric: "Fabric",
+  tableBest: "Best for",
+  threeWays: "Three Ways to Order",
+  twoWays: "Two Ways to Order",
+  stylePrefix: "Style",
+  moqFob: (moq, price) => `MOQ ${moq} · FOB from ${price}`,
+  requestQuote: "Request a quote",
+  seeSolutions: "See manufacturing solutions",
+  productAlt: (name) => `${name} — custom manufacturing by Mulang Apparel`,
+};
+
 const DISPLAY = { fontFamily: "var(--font-display)" } as const;
 
 export default function CategoryLanding({
   config,
   products,
+  ui,
+  productHrefBase = "/products",
 }: {
   config: LandingConfig;
   products: Product[];
+  /** Translated labels for the chrome this layout owns. Defaults to English. */
+  ui?: Partial<LandingUi>;
+  /** Locale-aware product detail prefix, so a German card opens a German page. */
+  productHrefBase?: string;
 }) {
+  const t: LandingUi = { ...EN_UI, ...ui };
   const craftSection =
     config.craftStrip && config.craftStrip.items.length > 0
       ? config.craftStrip
@@ -194,7 +236,7 @@ export default function CategoryLanding({
       {/* What we make */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
         <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
-          What We Make
+          {t.whatWeMake}
         </h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {config.groups.map((group) => (
@@ -220,7 +262,7 @@ export default function CategoryLanding({
                 <h3 className="text-base font-semibold text-[#f5f5f5]">{group.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-[#a1a1aa]">{group.body}</p>
                 <span className="mt-auto pt-4 inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#a78bfa] group-hover:text-[#c4b5fd]">
-                  View styles →
+                  {t.viewStyles} →
                 </span>
               </div>
             </Link>
@@ -237,9 +279,9 @@ export default function CategoryLanding({
           <table className="w-full min-w-[42rem] border-collapse text-left text-sm">
             <thead>
               <tr className="bg-[#0d0d0d] text-[0.65rem] uppercase tracking-[0.18em] text-[#52525b]">
-                <th scope="col" className="px-5 py-4 font-semibold">Weight</th>
-                <th scope="col" className="px-5 py-4 font-semibold">Fabric</th>
-                <th scope="col" className="px-5 py-4 font-semibold">Best for</th>
+                <th scope="col" className="px-5 py-4 font-semibold">{t.tableWeight}</th>
+                <th scope="col" className="px-5 py-4 font-semibold">{t.tableFabric}</th>
+                <th scope="col" className="px-5 py-4 font-semibold">{t.tableBest}</th>
               </tr>
             </thead>
             <tbody>
@@ -282,7 +324,7 @@ export default function CategoryLanding({
       {/* Ordering programs */}
       <section className="mx-auto max-w-6xl px-6 py-14 md:py-20">
         <h2 style={DISPLAY} className="text-2xl md:text-[2rem]">
-          {config.programs.length === 3 ? "Three Ways to Order" : "Two Ways to Order"}
+          {config.programs.length === 3 ? t.threeWays : t.twoWays}
         </h2>
         <div className={`mt-8 grid gap-4 ${config.programs.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
           {config.programs.map((program) => (
@@ -333,14 +375,14 @@ export default function CategoryLanding({
             return (
             <Link
               key={product.slug}
-              href={`/products/${product.slug}`}
+              href={`${productHrefBase}/${product.slug}`}
               className="group overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111111] transition-colors hover:border-[#8b5cf6]/45"
             >
               <div className="relative aspect-square bg-[#141414]">
                 {cover ? (
                   <Image
                     src={cover}
-                    alt={`${product.name} — custom manufacturing by Mulang Apparel`}
+                    alt={t.productAlt(product.name)}
                     fill
                     sizes="(max-width: 768px) 50vw, 33vw"
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -354,13 +396,13 @@ export default function CategoryLanding({
               </div>
               <div className="p-4">
                 {product.sku && (
-                  <p className="text-[0.7rem] font-mono text-[#a1a1aa]">Style {product.sku}</p>
+                  <p className="text-[0.7rem] font-mono text-[#a1a1aa]">{t.stylePrefix} {product.sku}</p>
                 )}
                 <p className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-[#f5f5f5]">
                   {nameWithoutSku(product)}
                 </p>
                 <p className="mt-2 text-xs text-[#a1a1aa]">
-                  MOQ {product.moq} · FOB from {product.price}
+                  {t.moqFob(product.moq, product.price)}
                 </p>
               </div>
             </Link>
@@ -448,13 +490,13 @@ export default function CategoryLanding({
               href="/contact"
               className="rounded-full bg-[#8b5cf6] px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#7c3aed]"
             >
-              Request a quote
+              {t.requestQuote}
             </Link>
             <Link
               href="/solutions"
               className="rounded-full border border-white/15 px-7 py-3 text-sm font-semibold text-[#f5f5f5] transition-colors hover:border-white/35"
             >
-              See manufacturing solutions
+              {t.seeSolutions}
             </Link>
           </div>
         </div>

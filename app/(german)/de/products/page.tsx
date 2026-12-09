@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublicProducts } from "@/lib/content/products";
-import { toBrowseProduct, oversizedFirst } from "@/lib/products/specs";
+import { normalize, toBrowseProduct, oversizedFirst, type BrowseProduct } from "@/lib/products/specs";
 import ProductCard from "@/components/ProductCard";
-import { SITE_URL } from "@/lib/site";
 import { alternatesFor } from "@/lib/i18n/locales";
 
 /**
  * The German catalogue index.
  *
- * Deliberately plain: a server-rendered wall of style links with the German copy
- * above it. The filter panel and the three archive shelves land in the second
- * batch — what matters for indexing is that 331 German product URLs are one hop
- * from a page Google can reach, because a product page nothing links to stays
- * "Discovered — currently not indexed" no matter how good its text is.
+ * Deliberately plain next to the English /products: a server-rendered wall of
+ * style links with the German copy above it. The filter panel and the three
+ * archive shelves land in the second batch — what matters for indexing is that
+ * 331 German product URLs are one hop from a page Google can reach, because a
+ * product page nothing links to stays "Discovered — currently not indexed" no
+ * matter how good its text is.
+ *
+ * It does honour ?sub= and ?fit=, because the German landing pages link to
+ * filtered views ("alle Oversized-Modelle"). A landing page that promises a
+ * filtered shelf and then shows all 331 is the kind of mismatch that reads as
+ * a doorway page, so the filter is real or it is not linked.
  */
 export const revalidate = 600;
 
@@ -21,17 +26,12 @@ const TITLE = "Produkte – 331 Modelle für Auftragsfertigung | Mulang Apparel"
 const DESCRIPTION =
   "331 Modelle aus eigener Fertigung: T-Shirts, Hoodies, Sweatpants und Shorts von 145 bis 500 g/m². Mindestmenge ab 50 Stück, Muster und Angebot auf Anfrage.";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: { absolute: TITLE },
-    description: DESCRIPTION,
-    alternates: {
-      canonical: "/de/products",
-      languages: alternatesFor("/products"),
-    },
-    openGraph: { title: TITLE, description: DESCRIPTION, locale: "de_DE" },
-  };
-}
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/de/products", languages: alternatesFor("/products") },
+  openGraph: { title: TITLE, description: DESCRIPTION, locale: "de_DE" },
+};
 
 const INTRO = [
   "331 Modelle, alle aus eigener Fertigung in Guangzhou – kein Händlerkatalog. T-Shirts, Hoodies, Sweatpants, Shorts und Kopfbedeckungen, von 145 g/m² Baumwolle bis 500 g/m² Polar-Fleece.",
@@ -39,9 +39,50 @@ const INTRO = [
   "Jedes Modell führt zu einer eigenen Seite mit gemessener Spezifikation, Größenlauf, Mindestmenge und Produktionszeit. Die angezeigten Preise gelten pro Stück in der Staffel ab 50 Stück.",
 ];
 
-export default async function GermanProductsPage() {
+/** German labels for the two filter keys the landing pages link with. */
+const SUB_LABELS: Record<string, string> = {
+  "short-sleeve": "Kurzarm-T-Shirts",
+  "long-sleeve": "Langarm-Shirts",
+  polo: "Polos",
+  "tank-top": "Achselshirts",
+  "pullover-hoodie": "Hoodies",
+  "crewneck-sweatshirt": "Sweatshirts",
+  "zip-up-hoodie": "Zip-Hoodies",
+  sweatpants: "Sweathosen",
+  shorts: "Shorts",
+};
+
+const FIT_LABELS: Record<string, string> = {
+  oversized: "Oversized",
+  boxy: "Boxy",
+  regular: "Regular Fit",
+  slim: "Slim Fit",
+  crop: "Cropped",
+  raglan: "Raglan",
+};
+
+const matchesFit = (product: BrowseProduct, fit: string) => {
+  const wanted = normalize(fit);
+  return (product.attrs?.fit ?? []).some((value) => normalize(String(value)) === wanted);
+};
+
+export default async function GermanProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sub?: string; fit?: string }>;
+}) {
+  const { sub, fit } = await searchParams;
   const products = await getPublicProducts();
-  const list = oversizedFirst(products.map(toBrowseProduct));
+  const all = oversizedFirst(products.map(toBrowseProduct));
+
+  const filtered = all
+    .filter((product) => (sub ? product.sub === sub : true))
+    .filter((product) => (fit ? matchesFit(product, fit) : true));
+
+  const activeLabel = sub ? SUB_LABELS[sub] : fit ? FIT_LABELS[normalize(fit)] : undefined;
+  /* An unknown key returns the full catalogue rather than an empty page — a
+     stale inbound link should still land on something a buyer can use. */
+  const list = filtered.length ? filtered : all;
 
   return (
     <section className="pt-28 pb-24 px-6">
@@ -50,7 +91,7 @@ export default async function GermanProductsPage() {
           Sortiment
         </p>
         <h1 className="font-display-serif text-white text-[clamp(1.9rem,3.4vw,3rem)] leading-tight mb-6">
-          Produkte
+          {activeLabel && list !== all ? activeLabel : "Produkte"}
         </h1>
 
         <div className="max-w-[820px] space-y-3 mb-10">
@@ -71,6 +112,11 @@ export default async function GermanProductsPage() {
           <span className="text-white/45">
             Produktionszeit <span className="text-white/70">21–30 Tage</span>
           </span>
+          {list !== all && (
+            <Link href="/de/products" className="text-violet-400 hover:text-violet-300 font-medium">
+              Filter zurücksetzen
+            </Link>
+          )}
           <Link href="/de/contact" className="ml-auto text-violet-400 hover:text-violet-300 font-medium">
             Angebot anfragen
           </Link>

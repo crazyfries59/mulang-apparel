@@ -11,10 +11,21 @@ export const metadata: Metadata = {
 
 /* Only pages that exist. A navigation item pointing at a 404 costs more trust
    than a short menu, so the category landing pages join this list as they ship
-   rather than ahead of them. */
+   rather than ahead of them. With the five category pages live, the German
+   header now carries the same commercial keywords as the English one — a
+   language without its own category pages is a translated brochure. */
+const CATEGORY_NAV = [
+  { href: "/de/t-shirt-manufacturer", text: "T-Shirts" },
+  { href: "/de/custom-hoodie-manufacturer", text: "Hoodies" },
+  { href: "/de/custom-pants-manufacturer", text: "Sweathosen" },
+  { href: "/de/custom-streetwear-manufacturer", text: "Streetwear" },
+  { href: "/de/custom-caps-manufacturer", text: "Caps" },
+];
+
 const NAVIGATION = [
   { href: "/de", text: "Startseite" },
   { href: "/de/products", text: "Produkte" },
+  ...CATEGORY_NAV,
   { href: "/de/contact", text: "Angebot anfragen" },
 ];
 
@@ -46,6 +57,11 @@ export default function GermanLayout({ children }: Readonly<{ children: React.Re
         <footer className="border-t border-white/10 bg-[#0a0a0c]">
           <div className="container flex flex-wrap gap-x-8 gap-y-3 py-8 text-sm text-white/70">
             <p>Mulang Apparel · Guangzhou, China</p>
+            {CATEGORY_NAV.map(({ href, text }) => (
+              <Link key={href} href={href} className="hover:text-violet-300">
+                {text}
+              </Link>
+            ))}
             <Link href={localePath("de", "/contact")} className="hover:text-violet-300">
               Kontakt
             </Link>

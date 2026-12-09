@@ -7,12 +7,16 @@ import { IMPORT_MARKETS } from "@/lib/content/import-guides";
 import { CATEGORY_ARCHIVES } from "@/lib/seo/category-archives";
 import { releasedProducts } from "@/lib/seo/rollout";
 import { alternatesFor, localePath } from "@/lib/i18n/locales";
+import { LANDING_PATHS, localesForLanding, type LandingPath } from "@/lib/i18n/landing-pages";
 
 /* The three paths that exist in all three languages. A path joins this list only
    when its translation is live — an hreflang pointing at a 404 teaches Google to
    distrust the whole cluster, which costs more than the extra URL gains. */
 const TRANSLATED_PATHS = ["/", "/products", "/contact"];
 const TRANSLATED_LOCALES = ["de", "ar"] as const;
+
+const isLandingPath = (path: string): path is LandingPath =>
+  (LANDING_PATHS as readonly string[]).includes(path);
 
 /* The only date that may appear as <lastmod>. It is the day this copy actually
    changed, not the day the site was built. Google keeps using a site's lastmod
@@ -48,17 +52,34 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((route) => {
     const key = route.path || "/";
-    const translated = TRANSLATED_PATHS.includes(key);
+    /* A landing page is translated into whichever languages actually have it,
+       so its cluster is read from the same map the page metadata uses. A path
+       cannot be advertised in a language that has no page behind it. */
+    const languages = isLandingPath(key)
+      ? alternatesFor(key, localesForLanding(key))
+      : TRANSLATED_PATHS.includes(key)
+        ? alternatesFor(key, TRANSLATED_LOCALES)
+        : undefined;
     return {
       url: `${SITE_URL}${route.path}`,
       changeFrequency: route.changeFrequency,
       priority: route.priority,
       ...("updated" in route && route.updated ? { lastModified: route.updated } : {}),
-      ...(translated
-        ? { alternates: { languages: alternatesFor(key, TRANSLATED_LOCALES) } }
-        : {}),
+      ...(languages ? { alternates: { languages } } : {}),
     };
   });
+
+  /* The translated landing pages themselves. English versions already sit in
+     STATIC_ROUTES, so this list carries the non-English ones only. */
+  const landingEntries: MetadataRoute.Sitemap = LANDING_PATHS.flatMap((path) =>
+    localesForLanding(path).map((locale) => ({
+      url: `${SITE_URL}${localePath(locale, path)}`,
+      lastModified: COPY_UPDATED,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+      alternates: { languages: alternatesFor(path, localesForLanding(path)) },
+    })),
+  );
 
   /* Each released style is listed three times — English, German and Arabic —
      cross-referenced through hreflang. That cluster is how the reference site
@@ -123,9 +144,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const arabicEntries: MetadataRoute.Sitemap = Object.values(ARABIC_PATHS).map((path) => ({
-    url: `${SITE_URL}${path}`,
-  }));
+  /* Pages that are also landing pages are listed by landingEntries above with a
+     full hreflang cluster; listing them here as well would put the same URL in
+     the file twice and lose the cluster annotation on the second copy. */
+  const arabicEntries: MetadataRoute.Sitemap = Object.entries(ARABIC_PATHS)
+    .filter(([englishPath]) => !isLandingPath(englishPath))
+    .map(([, path]) => ({ url: `${SITE_URL}${path}` }));
 
   /* The import guides are the only pages on the site written for a specific
      destination market: duty base, importer registration, labelling and clearance
@@ -154,6 +178,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...archiveEntries,
     ...productEntries,
     ...translatedEntries,
+    ...landingEntries,
     ...importEntries,
     ...arabicEntries,
     ...headwearEntries,

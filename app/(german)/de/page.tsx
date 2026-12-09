@@ -25,21 +25,26 @@ export const metadata: Metadata = {
   openGraph: { title: TITLE, description: DESCRIPTION, locale: "de_DE" },
 };
 
+/* The cards point at the category landing pages, not at a filtered catalogue
+   view: those pages carry the commercial keyword ("T-Shirt Hersteller") and the
+   specification detail, and they link on to the filtered model lists. A home
+   page that sends buyers to a product grid instead leaves the money pages with
+   nothing but the header linking to them. */
 const CATEGORIES = [
   {
-    href: "/de/products?cat=t-shirts",
+    href: "/de/t-shirt-manufacturer",
     label: "T-Shirts",
     copy: "145 Modelle, 145–425 g/m², oversized, boxy und Regular. Siebdruck, Stückfärbung und Stickerei im Haus.",
   },
   {
-    href: "/de/products?cat=hoodies",
+    href: "/de/custom-hoodie-manufacturer",
     label: "Hoodies",
     copy: "73 Modelle, 300–500 g/m² Fleece und French Terry. Pullover, Zip und Crewneck, Säurewäsche und Puffdruck.",
   },
   {
-    href: "/de/products?cat=pants",
+    href: "/de/custom-pants-manufacturer",
     label: "Sweatpants & Shorts",
-    copy: "67 Modelle, 240–450 g/m². Gerader, weiter und boxiger Schnitt, Bund mit echtem Elastikkern.",
+    copy: "63 Modelle, 240–450 g/m². Gerader, weiter und boxiger Schnitt, Bund mit echtem Elastikkern.",
   },
 ];
 
@@ -140,6 +145,17 @@ export default function GermanHomePage() {
               </Link>
             ))}
           </div>
+          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link href="/de/custom-streetwear-manufacturer" className="text-violet-400 hover:text-violet-300 font-medium">
+              Streetwear-Hersteller
+            </Link>
+            <Link href="/de/custom-caps-manufacturer" className="text-violet-400 hover:text-violet-300 font-medium">
+              Caps-Hersteller
+            </Link>
+            <Link href="/de/products" className="text-violet-400 hover:text-violet-300 font-medium">
+              Alle 331 Modelle
+            </Link>
+          </p>
         </div>
       </section>
 
