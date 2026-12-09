@@ -21,7 +21,10 @@ export default function ProductCard({
   product: BrowseProduct;
   sizes?: string;
 }) {
-  const code = product.sku ?? product.id;
+  /* The five headwear pages have no style number, and their derived id reads
+     "#Custom" — better to print nothing than a non-code. */
+  const code = (product.sku ?? product.id).replace(/^#+\s*/, "");
+  const showCode = /\d/.test(code);
 
   return (
     <Link
@@ -55,7 +58,7 @@ export default function ProductCard({
       </div>
 
       <div className="px-3 pb-3 pt-2.5">
-        <p className="mb-1 font-mono text-[0.68rem] font-bold text-violet-400">#{code}</p>
+        {showCode && <p className="mb-1 font-mono text-[0.68rem] font-bold text-violet-400">#{code}</p>}
         <div className="flex items-start justify-between gap-2">
           <p className="line-clamp-2 flex-1 text-[0.8rem] font-semibold leading-snug text-white/85 transition-colors group-hover:text-white">
             {nameWithoutSku(product)}
