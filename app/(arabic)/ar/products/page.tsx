@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { getPublicProducts } from "@/lib/content/products";
-import { toBrowseProduct, oversizedFirst } from "@/lib/products/specs";
-import ProductCard from "@/components/ProductCard";
+import ProductsView from "@/app/(site)/products/ProductsView";
+import CatalogueLinks from "@/components/CatalogueLinks";
 import { alternatesFor } from "@/lib/i18n/locales";
 import { SHELF_SLUGS, shelfCopy, shelfPath } from "@/lib/i18n/shelf-copy";
 
 /**
  * The Arabic catalogue index.
  *
- * Server-rendered wall of style links with Arabic copy above it, for the same
- * reason as the German one: a product page nothing links to stays
- * "Discovered — currently not indexed", and the pilot's seven pages had no route
- * into the 331 styles at all.
+ * Now runs the same filter grid as the English /products — the category
+ * sidebar, the "filter by specs" panel and the search box — with the copy
+ * translated and the style names left in English (they are the search term a
+ * buyer types). The long Arabic intro and the three shelf links stay above the
+ * grid so the page keeps its Arabic framing.
  */
 export const revalidate = 600;
 
@@ -38,16 +40,16 @@ const INTRO = [
 
 export default async function ArabicProductsPage() {
   const products = await getPublicProducts();
-  const list = oversizedFirst(products.map(toBrowseProduct));
+  const ui = shelfCopy("ar").ui;
 
-  return (
+  const header = (
     <section className="py-16 px-6">
       <div className="container">
         <p className="text-[0.62rem] font-semibold uppercase tracking-normal text-violet-400/80 mb-3">
-          التشكيلة
+          {ui.eyebrow}
         </p>
         <h1 className="font-display-serif text-white text-[clamp(1.9rem,3.4vw,3rem)] leading-tight mb-6">
-          المنتجات
+          {ui.products}
         </h1>
 
         <div className="max-w-[820px] space-y-3 mb-10">
@@ -60,21 +62,21 @@ export default async function ArabicProductsPage() {
 
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 mb-8 pb-6 border-b border-white/8 text-sm">
           <span className="text-white/45">
-            <span className="text-white font-semibold">{list.length}</span> موديلًا
+            <span className="text-white font-semibold">{products.length}</span> {ui.unit}
           </span>
           <span className="text-white/45">
-            الحد الأدنى <span className="text-white/70">من 50 قطعة</span>
+            {ui.moq} <span className="text-white/70">{ui.moqValue}</span>
           </span>
           <span className="text-white/45">
-            مدة الإنتاج <span className="text-white/70">21–30 يومًا</span>
+            {ui.leadTime} <span className="text-white/70">{ui.leadTimeValue}</span>
           </span>
           <Link href="/ar/contact" className="ms-auto text-violet-400 hover:text-violet-300 font-medium">
-            اطلب عرض سعر
+            {ui.quote}
           </Link>
         </div>
 
         {/* The three shelves with a page of their own; see the German index. */}
-        <div className="flex flex-wrap items-center gap-2 mb-8">
+        <div className="flex flex-wrap items-center gap-2">
           {SHELF_SLUGS.map((shelf) => (
             <Link
               key={shelf}
@@ -85,13 +87,16 @@ export default async function ArabicProductsPage() {
             </Link>
           ))}
         </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">
-          {list.map((product) => (
-            <ProductCard key={product.slug} product={product} hrefBase="/ar/products" />
-          ))}
-        </div>
       </div>
     </section>
+  );
+
+  return (
+    <>
+      <Suspense fallback={<div className="py-16 px-6 text-white/30 text-sm">جارٍ التحميل…</div>}>
+        <ProductsView products={products} locale="ar" header={header} />
+      </Suspense>
+      <CatalogueLinks products={products} locale="ar" />
+    </>
   );
 }

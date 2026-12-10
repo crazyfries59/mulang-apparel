@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import AnimatedSection from "@/components/AnimatedSection";
 import Link from "next/link";
@@ -13,6 +13,9 @@ import CategorySidebar from "@/components/CategorySidebar";
 import ProductCard from "@/components/ProductCard";
 import SpecFilterPanel from "@/components/SpecFilterPanel";
 import { applySpecs, buildAttrOptions, countActiveSpecs, matchesQuery, normalize, oversizedFirst } from "@/lib/products/specs";
+import { catalogCopy, landingLabel, categoryLabel } from "@/lib/i18n/catalog-copy";
+import { isLandingPath, localesForLanding } from "@/lib/i18n/landing-pages";
+import type { SiteLocale } from "@/lib/i18n/locales";
 
 /* The three shelves that own an archive page link out of /products; the eleven
    smaller ones filter in place, so scrolling is only suppressed for those. */
@@ -22,10 +25,28 @@ const keepsScroll = (slug: string) => slug === "all" || !isArchiveSlug(slug);
 /* The spec grouping, matching and ordering lives in lib/products/specs so the
    archives narrow a shelf exactly the way the catalogue does. */
 
-export default function ProductsView({ products }: { products: Product[] }) {
+export default function ProductsView({
+  products,
+  locale = "en",
+  header,
+}: {
+  products: Product[];
+  locale?: SiteLocale;
+  /** Optional header to replace the built-in one. The German and Arabic
+      catalogue indices keep their own long-form intro and shelf rail above the
+      shared filter grid. */
+  header?: ReactNode;
+}) {
+  const copy = catalogCopy(locale);
+  const t = copy?.ui;
+  const localized = (path: string) => (locale === "en" ? path : `/${locale}${path}`);
   const searchParams = useSearchParams();
-  const activeCat = searchParams.get("cat") ?? "all";
+  /* The German and Arabic landing pages link to /products?sub=<slug> and
+     ?fit=<slug> for their pre-filtered views, so honour both on top of the
+     English ?cat=. `sub` is a category in the same sense as `cat`. */
+  const activeCat = searchParams.get("cat") ?? searchParams.get("sub") ?? "all";
   const urlQuery = searchParams.get("q") ?? "";
+  const fitParam = searchParams.get("fit") ?? "";
   const [search, setSearch] = useState(urlQuery);
 
   /* Keep the keyword in the URL so a refresh, a share or a "back" from a product
@@ -82,6 +103,16 @@ export default function ProductsView({ products }: { products: Product[] }) {
   const [selectedAttrs, setSelectedAttrs] = useState<Partial<Record<FilterKey, string>>>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  /* The landing pages pass ?fit=oversized (a normalised slug). Resolve it to the
+     spec value the filter actually stores ("Oversized") once, so the pre-filtered
+     view the landing page promised is what the grid shows. */
+  useEffect(() => {
+    if (!fitParam) return;
+    const wanted = normalize(fitParam);
+    const match = (products.flatMap((p) => p.attrs?.fit ?? [])).find((v) => normalize(String(v)) === wanted);
+    if (match) setSelectedAttrs((prev) => ({ ...prev, fit: match }));
+  }, [fitParam, products]);
+
   /* Options are scoped to the active category, so each category shows only the
      specs that actually exist in it (e.g. Hoodies -> Fleece / French Terry). */
   const catProducts = useMemo(
@@ -124,57 +155,65 @@ export default function ProductsView({ products }: { products: Product[] }) {
   return (
     <>
       {/* ── Page header ── */}
-      <section className="pt-32 pb-8 px-6 border-b border-white/5">
-        <div className="container max-w-[1180px] mx-auto">
-          <AnimatedSection>
-            <p className="label mb-3">What We Make</p>
-            <h1 className="font-display-serif text-white text-[clamp(2.2rem,5vw,4rem)] leading-none">
-              Products
-            </h1>
-            <p className="text-white/45 text-sm leading-relaxed max-w-2xl mt-5">
-              {products.length} ready-to-customize styles across {CATEGORIES.length} categories. Every style can ship
+      {header ?? (
+        <section className="pt-32 pb-8 px-6 border-b border-white/5">
+          <div className="container max-w-[1180px] mx-auto">
+            <AnimatedSection>
+              <p className="label mb-3">{t?.eyebrow ?? "What We Make"}</p>
+              <h1 className="font-display-serif text-white text-[clamp(2.2rem,5vw,4rem)] leading-none">
+                {t?.title ?? "Products"}
+              </h1>
+              <p className="text-white/45 text-sm leading-relaxed max-w-2xl mt-5">
+                {t
+                  ? t.intro(products.length, CATEGORIES.length)
+                  : `${products.length} ready-to-customize styles across ${CATEGORIES.length} categories. Every style can ship
               blank, carry your logo, or be re-cut in your own fit and fabric. Manufacturing detail for our two
-              biggest categories:
-            </p>
-            <div className="flex flex-wrap gap-2.5 mt-5">
-              {CATEGORY_LANDING_LIST.map((landing) => (
-                <Link
-                  key={landing.path}
-                  href={landing.path}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-violet-500/25 bg-violet-500/[0.07] text-violet-300 text-[0.7rem] font-semibold tracking-wide hover:border-violet-500/50 hover:text-violet-200 transition-colors"
-                >
-                  {landing.keyword} <ArrowRight size={10} />
-                </Link>
-              ))}
-            </div>
-          </AnimatedSection>
-        </div>
-      </section>
+              biggest categories:`}
+              </p>
+              <div className="flex flex-wrap gap-2.5 mt-5">
+                {CATEGORY_LANDING_LIST
+                  .filter((landing) => locale === "en" || (isLandingPath(landing.path) && localesForLanding(landing.path).includes(locale)))
+                  .map((landing) => (
+                    <Link
+                      key={landing.path}
+                      href={localized(landing.path)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-violet-500/25 bg-violet-500/[0.07] text-violet-300 text-[0.7rem] font-semibold tracking-wide hover:border-violet-500/50 hover:text-violet-200 transition-colors"
+                    >
+                      {landingLabel(locale, landing.path, landing.keyword)}{" "}
+                      <ArrowRight size={10} className={locale === "ar" ? "rotate-180" : ""} />
+                    </Link>
+                  ))}
+              </div>
+            </AnimatedSection>
+          </div>
+        </section>
+      )}
 
       <section className="px-6 py-8 pb-24">
         <div className="container max-w-[1180px] mx-auto flex flex-col lg:flex-row gap-8">
 
           {/* ── Sidebar (desktop) ── */}
-          <CategorySidebar products={products} activeCat={activeCat} />
+          <CategorySidebar products={products} activeCat={activeCat} locale={locale} />
 
           {/* ── Main ── */}
           <div className="flex-1 min-w-0">
             {/* count + search */}
             <div className="flex items-center justify-between gap-4 mb-6">
               <p className="text-white/40 text-sm">
-                <span className="text-white font-semibold">{filtered.length}</span> products
+                <span className="text-white font-semibold">{filtered.length}</span>{" "}
+                {t?.productsUnit ?? "products"}
               </p>
               <div className="relative">
                 <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
                 <input
-                  type="text" placeholder="Style no. or name..."
-                  aria-label="Search products by style number or name"
+                  type="text" placeholder={t?.searchPlaceholder ?? "Style no. or name..."}
+                  aria-label={t?.searchAria ?? "Search products by style number or name"}
                   value={search} onChange={e => handleSearchChange(e.target.value)}
                   className="bg-white/5 border border-white/10 rounded-full pl-9 pr-8 py-2 text-xs text-white placeholder:text-white/25 focus:outline-none focus:border-violet-500/50 w-52 sm:w-64 transition-all"
                 />
                 {search && (
                   <button
-                    type="button" onClick={() => handleSearchChange("")} aria-label="Clear search"
+                    type="button" onClick={() => handleSearchChange("")} aria-label={t?.clearSearchAria ?? "Clear search"}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white transition-colors"
                   >
                     <X size={13} />
@@ -193,12 +232,13 @@ export default function ProductsView({ products }: { products: Product[] }) {
               onToggleField={toggleAttr}
               onClearField={(key) => setSelectedAttrs(prev => { const n = { ...prev }; delete n[key]; return n; })}
               onClear={() => setSelectedAttrs({})}
+              locale={locale}
             />
 
             {/* mobile category chips */}
             <div className="lg:hidden flex gap-1.5 overflow-x-auto pb-3 mb-4 -mx-1 px-1">
-              {[["all", "All"], ...CATEGORIES.map(c => [c.slug, c.label] as const)].map(([slug, label]) => (
-                <Link key={slug} href={catHref(slug)} scroll={keepsScroll(slug) ? false : undefined}
+              {[["all", t?.allProducts ?? "All"] as const, ...CATEGORIES.map(c => [c.slug, categoryLabel(locale, c.slug, c.label)] as const)].map(([slug, label]) => (
+                <Link key={slug} href={localized(catHref(slug))} scroll={keepsScroll(slug) ? false : undefined}
                   className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-[0.62rem] tracking-widest uppercase font-semibold transition-all ${
                     activeCat === slug ? "bg-white text-black" : "border border-white/10 text-white/40"
                   }`}>
@@ -214,7 +254,7 @@ export default function ProductsView({ products }: { products: Product[] }) {
                   <motion.div key={p.slug} layout
                     initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }} transition={{ duration: 0.25, delay: i * 0.03 }}>
-                    <ProductCard product={p} />
+                    <ProductCard product={p} hrefBase={locale === "en" ? "/products" : `/${locale}/products`} />
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -223,9 +263,9 @@ export default function ProductsView({ products }: { products: Product[] }) {
             {filtered.length === 0 && (
               <div className="text-center py-24">
                 <p className="text-white/25 text-sm">
-                  No products found.{" "}
-                  <Link href="/products" onClick={() => handleSearchChange("")} className="text-violet-400 hover:text-violet-300">
-                    Clear filters
+                  {t?.noResults ?? "No products found."}{" "}
+                  <Link href={localized("/products")} onClick={() => handleSearchChange("")} className="text-violet-400 hover:text-violet-300">
+                    {t?.clearFilters ?? "Clear filters"}
                   </Link>
                 </p>
               </div>

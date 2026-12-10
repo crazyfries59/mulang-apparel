@@ -1,13 +1,16 @@
 "use client";
 
 import { FILTER_FIELDS, type FilterKey } from "@/app/(site)/products/data";
+import { catalogCopy, specValue } from "@/lib/i18n/catalog-copy";
+import type { SiteLocale } from "@/lib/i18n/locales";
 
 /**
  * The "Filter by specs" panel.
  *
  * Used by /products and by the three category archives so a buyer can narrow a
  * shelf the same way wherever they land. Purely presentational: the owner of
- * the list holds the selection.
+ * the list holds the selection. The field labels and option values are
+ * translated for de/ar; the style names this panel sits next to stay English.
  */
 export default function SpecFilterPanel({
   options,
@@ -18,6 +21,7 @@ export default function SpecFilterPanel({
   onToggleField,
   onClearField,
   onClear,
+  locale = "en",
 }: {
   options: Record<FilterKey, string[]>;
   selected: Partial<Record<FilterKey, string>>;
@@ -27,7 +31,10 @@ export default function SpecFilterPanel({
   onToggleField: (key: FilterKey, value: string) => void;
   onClearField: (key: FilterKey) => void;
   onClear: () => void;
+  locale?: SiteLocale;
 }) {
+  const copy = catalogCopy(locale);
+  const t = copy?.ui;
   return (
     <div className="mb-6 overflow-hidden rounded-xl border border-white/10 bg-white/[0.03]">
       <button
@@ -38,7 +45,7 @@ export default function SpecFilterPanel({
       >
         <span className="flex items-center gap-2">
           <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-          Filter by specs{activeCount ? ` · ${activeCount} active` : ""}
+          {t?.filterBySpecs ?? "Filter by specs"}{activeCount ? ` · ${activeCount} ${t?.active ?? "active"}` : ""}
         </span>
         <span className="flex items-center gap-3">
           {activeCount > 0 && (
@@ -57,7 +64,7 @@ export default function SpecFilterPanel({
               }}
               className="normal-case tracking-normal text-violet-400 hover:text-violet-300"
             >
-              Clear
+              {t?.clear ?? "Clear"}
             </span>
           )}
           <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
@@ -74,7 +81,7 @@ export default function SpecFilterPanel({
             return (
               <div key={field.key} className="flex items-start gap-3 px-4 py-2.5">
                 <span className="w-24 flex-shrink-0 pt-1.5 text-[0.62rem] uppercase tracking-widest text-white/45">
-                  {field.label}
+                  {t?.fields?.[field.key] ?? field.label}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   <button
@@ -86,7 +93,7 @@ export default function SpecFilterPanel({
                         : "border-white/10 text-white/50 hover:border-white/30 hover:text-white"
                     }`}
                   >
-                    All
+                    {t?.all ?? "All"}
                   </button>
                   {fieldOptions.map((option) => (
                     <button
@@ -99,7 +106,7 @@ export default function SpecFilterPanel({
                           : "border-white/10 text-white/60 hover:border-white/30 hover:text-white"
                       }`}
                     >
-                      {option}
+                      {specValue(locale, option)}
                     </button>
                   ))}
                 </div>

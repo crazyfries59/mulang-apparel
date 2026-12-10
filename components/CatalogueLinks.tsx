@@ -4,6 +4,9 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { CATEGORIES, catLabel, nameWithoutSku, type Product } from "@/app/(site)/products/data";
 import { CATEGORY_LANDING_LIST } from "@/lib/seo/category-landing";
 import { categoryHref } from "@/lib/seo/category-href";
+import { catalogCopy, categoryLabel, subLabel, landingLabel } from "@/lib/i18n/catalog-copy";
+import { isLandingPath, localesForLanding } from "@/lib/i18n/landing-pages";
+import type { SiteLocale } from "@/lib/i18n/locales";
 
 /* Eight blocks from the headwear line, shown on the catalogue page because the
    accessories shelf only holds five SKUs. Server-rendered, so the pictures and
@@ -28,7 +31,20 @@ const HEADWEAR_SHOTS = [
  * category URL and the manufacturing landing pages into the document itself, so
  * /products actually links out instead of relying on the sitemap alone.
  */
-export default function CatalogueLinks({ products }: { products: Product[] }) {
+export default function CatalogueLinks({
+  products,
+  locale = "en",
+}: {
+  products: Product[];
+  locale?: SiteLocale;
+}) {
+  const copy = catalogCopy(locale);
+  const t = copy?.ui;
+  const localized = (path: string) => (locale === "en" ? path : `/${locale}${path}`);
+  /* Arabic has no cap landing page, so its headwear card points at the
+     accessories shelf instead of a 404. */
+  const capsHref =
+    locale === "ar" ? "/ar/products?cat=accessories" : localized("/custom-caps-manufacturer");
   const counts = new Map<string, number>();
   for (const product of products) {
     counts.set(product.cat, (counts.get(product.cat) ?? 0) + 1);
@@ -57,7 +73,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
   const styleLink = (product: Product) => (
     <li key={product.slug}>
       <Link
-        href={`/products/${product.slug}`}
+        href={localized(`/products/${product.slug}`)}
         className="flex items-baseline justify-between gap-2 text-[0.78rem] leading-snug text-white/50 transition-colors hover:text-violet-300"
       >
         <span>{nameWithoutSku(product)}</span>
@@ -71,20 +87,22 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
   return (
     <section className="border-t border-white/5 px-6 pb-24 pt-12">
       <div className="container mx-auto max-w-[1180px]">
-        <h2 className="label mb-3">Browse by category</h2>
+        <h2 className="label mb-3">{t?.browseByCategory ?? "Browse by category"}</h2>
         <p className="max-w-2xl text-sm leading-relaxed text-white/45">
-          {products.length} ready-to-customize styles across {CATEGORIES.length} categories. Pick a shelf, or go
-          straight to the manufacturing page for the category you are sourcing.
+          {t
+            ? t.browseIntro(products.length, CATEGORIES.length)
+            : `${products.length} ready-to-customize styles across ${CATEGORIES.length} categories. Pick a shelf, or go
+          straight to the manufacturing page for the category you are sourcing.`}
         </p>
 
         <ul className="mt-6 flex flex-wrap gap-2">
           {CATEGORIES.map((category) => (
             <li key={category.slug}>
               <Link
-                href={categoryHref(category.slug)}
+                href={localized(categoryHref(category.slug))}
                 className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-[0.78rem] text-white/65 transition-colors hover:border-white/30 hover:text-white"
               >
-                {category.label}
+                {categoryLabel(locale, category.slug, category.label)}
                 <span className="font-mono text-[0.66rem] text-white/30">{counts.get(category.slug) ?? 0}</span>
               </Link>
             </li>
@@ -93,26 +111,28 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
 
         <div className="mt-10 grid gap-4 md:grid-cols-[1fr_1.1fr]">
           <div>
-            <h2 className="label mb-4">Manufacturing guides</h2>
+            <h2 className="label mb-4">{t?.manufacturingGuides ?? "Manufacturing guides"}</h2>
             <ul className="flex flex-wrap gap-x-6 gap-y-3">
-              {CATEGORY_LANDING_LIST.map((landing) => (
-                <li key={landing.path}>
-                  <Link
-                    href={landing.path}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-300 hover:text-violet-200"
-                  >
-                    {landing.keyword}
-                    <ArrowRight size={11} />
-                  </Link>
-                </li>
-              ))}
+              {CATEGORY_LANDING_LIST
+                .filter((landing) => locale === "en" || (isLandingPath(landing.path) && localesForLanding(landing.path).includes(locale)))
+                .map((landing) => (
+                  <li key={landing.path}>
+                    <Link
+                      href={localized(landing.path)}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-300 hover:text-violet-200"
+                    >
+                      {landingLabel(locale, landing.path, landing.keyword)}
+                      <ArrowRight size={11} className={locale === "ar" ? "rotate-180" : ""} />
+                    </Link>
+                  </li>
+                ))}
               <li>
                 <Link
-                  href="/custom-streetwear-manufacturer"
+                  href={localized("/custom-streetwear-manufacturer")}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet-300 hover:text-violet-200"
                 >
-                  custom streetwear manufacturer
-                  <ArrowRight size={11} />
+                  {locale === "de" ? "Streetwear-Fertigung nach Maß" : locale === "ar" ? "تصنيع أزياء الشارع حسب الطلب" : "custom streetwear manufacturer"}
+                  <ArrowRight size={11} className={locale === "ar" ? "rotate-180" : ""} />
                 </Link>
               </li>
             </ul>
@@ -121,29 +141,33 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
           {/* Headwear gets its own card: 5 accessories styles is a thin shelf, the
               landing page is where the cap and beanie content actually lives. */}
           <Link
-            href="/custom-caps-manufacturer"
+            href={capsHref}
             className="group rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 transition-colors hover:border-violet-500/40"
           >
-            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-violet-400">Headwear</p>
+            <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-violet-400">
+              {t?.headwear ?? "Headwear"}
+            </p>
             <p className="mt-2 text-base font-semibold text-white">
-              Custom caps, snapbacks, bucket hats and beanies
+              {t?.headwearTitle ?? "Custom caps, snapbacks, bucket hats and beanies"}
             </p>
             <p className="mt-2 text-[0.82rem] leading-relaxed text-white/45">
-              Four headwear blocks from 100 pcs, with 3D puff embroidery, appliqué patches, flat embroidery and
-              rhinestone work shown on the cuff.
+              {t?.headwearBody ??
+                "Four headwear blocks from 100 pcs, with 3D puff embroidery, appliqué patches, flat embroidery and rhinestone work shown on the cuff."}
             </p>
             <span className="mt-3 inline-flex items-center gap-1.5 text-[0.78rem] font-semibold text-violet-300 group-hover:text-violet-200">
-              See cap and hat manufacturing <ArrowRight size={11} />
+              {t?.headwearLink ?? "See cap and hat manufacturing"}{" "}
+              <ArrowRight size={11} className={locale === "ar" ? "rotate-180" : ""} />
             </span>
           </Link>
         </div>
 
         {/* Headwear strip — keeps the cap line visible on the catalogue page */}
-        <Link href="/custom-caps-manufacturer" className="group mt-12 block">
+        <Link href={capsHref} className="group mt-12 block">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="label">Headwear from the line</h2>
+            <h2 className="label">{t?.headwearStrip ?? "Headwear from the line"}</h2>
             <span className="inline-flex items-center gap-1.5 text-[0.75rem] font-semibold text-violet-300 group-hover:text-violet-200">
-              Custom cap manufacturing <ArrowRight size={11} />
+              {t?.headwearStripLink ?? "Custom cap manufacturing"}{" "}
+              <ArrowRight size={11} className={locale === "ar" ? "rotate-180" : ""} />
             </span>
           </div>
           <div className="mt-4 grid grid-cols-4 gap-2 md:grid-cols-8">
@@ -169,12 +193,14 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
             links sit in the HTML whether or not a browser opens them. */}
         <section className="mt-14">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="label">All styles</h2>
-            <span className="font-mono text-[0.68rem] text-white/30">{products.length} styles</span>
+            <h2 className="label">{t?.allStyles ?? "All styles"}</h2>
+            <span className="font-mono text-[0.68rem] text-white/30">
+              {t ? t.allStylesCount(products.length) : `${products.length} styles`}
+            </span>
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/45">
-            Every style in the line, grouped by category. Each link opens the style page with fabric weight,
-            size range, MOQ and lead time.
+            {t?.allStylesIntro ??
+              "Every style in the line, grouped by category. Each link opens the style page with fabric weight, size range, MOQ and lead time."}
           </p>
 
           <div className="mt-6 border-t border-white/[0.07]">
@@ -182,7 +208,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
               <details key={group.slug} className="group border-b border-white/[0.07]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="text-[0.9rem] font-semibold text-white/80 transition-colors group-hover:text-white">
-                    {group.label}
+                    {categoryLabel(locale, group.slug, group.label)}
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-mono text-[0.68rem] text-white/30">{group.items.length}</span>
@@ -198,7 +224,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
                     <div key={sub || "all"} className="mt-1 first:mt-0">
                       {sub && group.subs.size > 1 && (
                         <p className="mb-1.5 mt-3 text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-white/25">
-                          {catLabel(sub)}
+                          {subLabel(locale, sub, catLabel(sub))}
                         </p>
                       )}
                       <ul className="grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -214,7 +240,7 @@ export default function CatalogueLinks({ products }: { products: Product[] }) {
               <details className="group border-b border-white/[0.07]">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 [&::-webkit-details-marker]:hidden">
                   <span className="text-[0.9rem] font-semibold text-white/80 transition-colors group-hover:text-white">
-                    More styles
+                    {t?.moreStyles ?? "More styles"}
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-mono text-[0.68rem] text-white/30">{orphans.length}</span>
