@@ -38,7 +38,16 @@ const INTRO = [
   "كل موديل يؤدي إلى صفحة خاصة بمواصفاته المقيسة ونطاق مقاساته والحد الأدنى ومدة الإنتاج. الأسعار المعروضة للقطعة الواحدة في شريحة 50 قطعة.",
 ];
 
-export default async function ArabicProductsPage() {
+export default async function ArabicProductsPage({
+  searchParams,
+}: {
+  /* Read for the same reason as the German index: consuming searchParams forces
+     a dynamic render so the client filter grid (which reads useSearchParams)
+     server-renders its translated frame instead of leaving a loading fallback in
+     the first HTML. */
+  searchParams: Promise<{ cat?: string }>;
+}) {
+  await searchParams;
   const products = await getPublicProducts();
   const ui = shelfCopy("ar").ui;
 
