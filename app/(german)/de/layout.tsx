@@ -3,6 +3,7 @@ import Link from "next/link";
 import "../../(site)/globals.css";
 import { SITE_URL, SALES_WHATSAPP_URL } from "@/lib/site";
 import { localePath } from "@/lib/i18n/locales";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -48,9 +49,7 @@ export default function GermanLayout({ children }: Readonly<{ children: React.Re
                 </Link>
               ))}
             </nav>
-            <Link href="/" hrefLang="en" className="text-sm text-white/50 hover:text-violet-300">
-              English
-            </Link>
+            <LanguageSwitcher />
           </div>
         </header>
         <main className="flex-1">{children}</main>

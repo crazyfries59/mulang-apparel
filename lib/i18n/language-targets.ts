@@ -40,6 +40,18 @@ function normalise(pathname: string): string {
   return path.replace(/\/+$/, "") || "/";
 }
 
+/** Strips a /de or /ar prefix so the German and Arabic twins resolve against the
+    same English path from every language. Without this the switcher would treat
+    "/de/products" as an English path, find no German twin, and offer the wrong
+    English link — which is exactly why the German and Arabic headers carried a
+    hand-written "English" link instead of the real switcher. */
+function toEnglishPath(path: string): string {
+  if (path === "/de" || path === "/ar") return "/";
+  if (path.startsWith("/de/")) return path.slice(3);
+  if (path.startsWith("/ar/")) return path.slice(3);
+  return path;
+}
+
 /* The category shelves that live under /products as their own routes. They look
    exactly like a product path, so a naive "is this a detail page" test treats
    "t-shirts" as a style number. Both route groups now build the three shelves,
@@ -86,7 +98,7 @@ export function arabicHref(path: string): string | null {
 
 /** Every language this path exists in, English first. Always contains English. */
 export function languageTargets(pathname: string): LanguageTarget[] {
-  const path = normalise(pathname);
+  const path = toEnglishPath(normalise(pathname));
 
   const targets: LanguageTarget[] = [
     { code: "en", label: "EN", name: "English", flag: "gb", href: path },

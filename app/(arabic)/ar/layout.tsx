@@ -4,7 +4,7 @@ import "../../(site)/globals.css";
 import "./rtl.css";
 import { ARABIC_PATHS } from "@/lib/i18n/pilot-routes";
 import { SALES_WHATSAPP_URL, SITE_URL } from "@/lib/site";
-import EnglishLink from "./_components/EnglishLink";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -36,7 +36,9 @@ export default function ArabicLayout({ children }: Readonly<{ children: React.Re
                 <Link key={href} href={href} className="py-2 hover:text-violet-300 focus-visible:text-violet-300">{text}</Link>
               ))}
             </nav>
-            <EnglishLink />
+            <div dir="ltr">
+              <LanguageSwitcher />
+            </div>
           </div>
         </header>
         <main className="flex-1">{children}</main>
