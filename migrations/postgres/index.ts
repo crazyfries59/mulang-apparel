@@ -7,7 +7,7 @@ import * as migration_20261107_164000_invoices from './20261107_164000_invoices'
 import * as migration_20261107_174500_invoice_grants from './20261107_174500_invoice_grants';
 import * as migration_20261107_180500_customer_company from './20261107_180500_customer_company';
 import * as migration_20261108_170000_invoice_country from './20261108_170000_invoice_country';
-import * as migration_20261128_020000_product_attributes from './20261128_020000_product_attributes';
+import * as migration_20261217_153000_followup_stage from './20261217_153000_followup_stage';
 
 export const migrations = [
   {
@@ -56,8 +56,8 @@ export const migrations = [
     name: '20261108_170000_invoice_country'
   },
   {
-    up: migration_20261128_020000_product_attributes.up,
-    down: migration_20261128_020000_product_attributes.down,
-    name: '20261128_020000_product_attributes'
+    up: migration_20261217_153000_followup_stage.up,
+    down: migration_20261217_153000_followup_stage.down,
+    name: '20261217_153000_followup_stage'
   },
 ];
